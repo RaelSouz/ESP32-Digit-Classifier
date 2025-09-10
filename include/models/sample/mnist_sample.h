@@ -1,7 +1,7 @@
 #ifndef MNIST_SAMPLE_H
 #define MNIST_SAMPLE_H
 
-// Amostra MNIST índice 341, label 6
+// Amostra MNIST indice 341, label 6
 // Normalizada para float32 [0,1]
 
 #define MNIST_SAMPLE_LABEL 6
