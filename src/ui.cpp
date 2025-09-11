@@ -275,8 +275,8 @@ void touchscreen_cb(lv_indev_t *indev, lv_indev_data_t *data)
   if (ts.tirqTouched() && ts.touched())
   {
     TS_Point p = ts.getPoint();
-    int x = map(p.x, 200, 3700, 1, SCREEN_WIDTH);
-    int y = map(p.y, 240, 3800, 1, SCREEN_HEIGHT);
+    int x = map(p.x, 314, 3874, 1, SCREEN_WIDTH);
+    int y = map(p.y, 307, 3957, 1, SCREEN_HEIGHT);
 
     data->state = LV_INDEV_STATE_PRESSED;
 
@@ -307,7 +307,7 @@ void draw_brush(lv_obj_t *cv, int x0, int y0, uint8_t radius, uint8_t gray)
       if (dist2 > r2)
         continue;
 
-      // Antialiasing simples: fator proporcional à distância ao raio
+      // Antialiasing simples
       float factor = 1.0f - ((float)dist2 / r2);
       if (factor < 0)
         factor = 0;

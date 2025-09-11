@@ -108,6 +108,8 @@ void inference(uint16_t *in, String &pred, String &prob, int8_t (&pvec)[LABEL_SI
     downscale_canvas_to_input(in);
 
     // Rodar inferência
+    unsigned long sTime, eTime;
+    sTime = millis();
     if (interpreter->Invoke() != kTfLiteOk)
     {
         Serial.println("Erro na inferência!");
@@ -116,7 +118,8 @@ void inference(uint16_t *in, String &pred, String &prob, int8_t (&pvec)[LABEL_SI
     }
     else
     {
-        Serial.println("Inferência realizada com sucesso!");
+        eTime = millis();
+        Serial.printf("Inferência realizada com sucesso! (%dms)\n", eTime - sTime);
     }
 
     // Desquantizar saída e pegar predição
