@@ -3,7 +3,7 @@
 Rede neural convolucional treinada em Python e implantada em C++ no **ESP32-2432S028** para reconhecimento de dígitos manuscritos em tempo real.  
 Desenhe diretamente no display e veja a predição instantaneamente.
 
-![Preview](/docs/preview.png)
+![Preview](/docs/preview.jpg)
 
 ![C++17](https://img.shields.io/badge/C++-17-blue)
 [![LVGL](https://img.shields.io/badge/LVGL-9.2.0-brightgreen)](https://lvgl.io)

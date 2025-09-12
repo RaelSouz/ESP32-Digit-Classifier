@@ -100,6 +100,7 @@ void model_init(const void *buf)
     output = interpreter->output(0);
 
     Serial.println("Modelo carregado com sucesso!");
+    Serial.printf("RAM disponível: %dkb\n", (ESP.getFreeHeap() / 1024));
 }
 
 void inference(uint16_t *in, String &pred, String &prob, int8_t (&pvec)[LABEL_SIZE])

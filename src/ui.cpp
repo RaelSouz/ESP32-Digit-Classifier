@@ -74,10 +74,10 @@ void main_screean_create()
   lv_obj_add_event_cb(ui_DrawBox, canvas_event_cb, LV_EVENT_ALL, NULL);
   lv_canvas_fill_bg(ui_DrawBox, lv_color_white(), LV_OPA_100);
   lv_obj_add_flag(ui_DrawBox, LV_OBJ_FLAG_CLICKABLE);
-  lv_obj_set_width(ui_DrawBox, 120);
-  lv_obj_set_height(ui_DrawBox, 120);
-  lv_obj_set_x(ui_DrawBox, 20);
-  lv_obj_set_y(ui_DrawBox, 20);
+  lv_obj_set_width(ui_DrawBox, CANVAS_WIDTH);
+  lv_obj_set_height(ui_DrawBox, CANVAS_WIDTH);
+  lv_obj_set_x(ui_DrawBox, 10);
+  lv_obj_set_y(ui_DrawBox, 10);
   lv_obj_remove_flag(ui_DrawBox, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_set_style_radius(ui_DrawBox, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_border_color(ui_DrawBox, lv_color_hex(0x808080), LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -88,7 +88,7 @@ void main_screean_create()
   ui_Prediction = lv_label_create(ui_Main);
   lv_obj_set_width(ui_Prediction, 150);
   lv_obj_set_height(ui_Prediction, 65);
-  lv_obj_set_x(ui_Prediction, 150);
+  lv_obj_set_x(ui_Prediction, 160);
   lv_obj_set_y(ui_Prediction, 10);
   lv_label_set_text(ui_Prediction, "Prediction:");
 
@@ -107,7 +107,7 @@ void main_screean_create()
   ui_Probability = lv_label_create(ui_Main);
   lv_obj_set_width(ui_Probability, LV_SIZE_CONTENT);
   lv_obj_set_height(ui_Probability, LV_SIZE_CONTENT);
-  lv_obj_set_x(ui_Probability, 150);
+  lv_obj_set_x(ui_Probability, 160);
   lv_obj_set_y(ui_Probability, 85);
   lv_label_set_text(ui_Probability, "Probability:");
 
@@ -123,7 +123,7 @@ void main_screean_create()
   lv_obj_add_event_cb(ui_Clean, clear_event_cb, LV_EVENT_ALL, NULL);
   lv_obj_set_width(ui_Clean, 40);
   lv_obj_set_height(ui_Clean, 32);
-  lv_obj_set_x(ui_Clean, 150);
+  lv_obj_set_x(ui_Clean, 160);
   lv_obj_set_y(ui_Clean, 115);
   lv_obj_add_flag(ui_Clean, LV_OBJ_FLAG_SCROLL_ON_FOCUS);
   lv_obj_remove_flag(ui_Clean, LV_OBJ_FLAG_SCROLLABLE);
@@ -134,7 +134,7 @@ void main_screean_create()
   lv_obj_add_event_cb(ui_Test, test_event_cb, LV_EVENT_ALL, NULL);
   lv_obj_set_width(ui_Test, 100);
   lv_obj_set_height(ui_Test, 32);
-  lv_obj_set_x(ui_Test, 200);
+  lv_obj_set_x(ui_Test, 210);
   lv_obj_set_y(ui_Test, 115);
   lv_obj_add_flag(ui_Test, LV_OBJ_FLAG_SCROLL_ON_FOCUS);
   lv_obj_remove_flag(ui_Test, LV_OBJ_FLAG_SCROLLABLE);
