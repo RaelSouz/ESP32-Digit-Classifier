@@ -17,13 +17,13 @@ Desenhe diretamente no display e veja a predição instantaneamente.
 
 ## Hardware Utilizado
 - **ESP32-2432S028** (ESP32 + Display TFT ILI9341 + Touch XPT2046 integrados)  
-- **Computador** (para treino do modelo em Python)
+- **Computador** (usado apenas para treinamento do modelo em Python)
 
 ---
 
 ## Bibliotecas
 
-### C++:
+### C++ (ESP32)
 
 - [LVGL](https://lvgl.io/) – Interface gráfica  
 - [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI) – Driver do display  
@@ -32,7 +32,7 @@ Desenhe diretamente no display e veja a predição instantaneamente.
 
 **Nota**: SquareLine Studio foi usado apenas para auxiliar na criação da UI, não é dependência do projeto.
 
-### Python
+### Python (Treinamento)
 
 - [TensorFlow](https://www.tensorflow.org/) – Treinamento e teste do modelo  
 - [Matplotlib](https://matplotlib.org/) – Visualização de gráficos.
@@ -40,30 +40,41 @@ Desenhe diretamente no display e veja a predição instantaneamente.
 ---
 
 ## Funcionalidades
-- Treinamento do modelo em Python com exportação para TFLite Micro.  
-- Porte do modelo para C++ para rodar no ESP32.  
+- Treinamento do modelo em Python com exportação para TFLite Micro (`.tflite`)
+- Porte do modelo para C++ para execução no ESP32
 - Interface gráfica com:  
   - Área para desenhar dígitos.  
-  - Botões para limpar o canvas e rodar a inferência.  
-  - Label mostrando o dígito reconhecido e a confiança da predição.  
-  - Gráfico exibindo as probabilidades para cada dígito (0–9).  
+  - Botões: "Limpar" e "Inferir"
+  - Exibição do dígito reconhecido + confiança da predição
+  - Gráfico com as probabilidades para as classes de 0 a 9
 
 ---
 
-## Status do Projeto
-- O modelo treinado em Python atinge **98%–99% de acurácia** no dataset de teste do **MNIST**.  
-- Durante a execução no **ESP32-2432S028**, a precisão varia entre **95% e 99%**, dependendo do dígito desenhado e da qualidade da entrada.  
-- O sistema está totalmente funcional, com UI integrada e inferência em tempo real.  
+## Como Rodar o Projeto
+**1. Clone o projeto**
+``` bash
+git clone https://github.com/RaelSouz/ESP32-Digit-Classifier.git
+cd ESP32-Digit-Classifier
+```
+**2. (Opcional) Treine seu próprio modelo**
+- Abra o notebook `training/train.ipynb` (Jupyter)
+- Treine uma rede neural com o dataset desejado (por padrão: MNIST)
+- Exporte o modelo para TensorFlow Lite Micro
 
-Próximos passos:  
-- Ajustar o modelo para aumentar a robustez da predição.  
-- Melhorar a experiência de desenho no canvas, tornando mais fluida e precisa a captura do dígito.  
+> **Atenção**: Caso altere a arquitetura do modelo, será necessário ajustar o código C++ (tamanhos da arena, canvas, etc.)
+
+**3. Compile e envie para o ESP32**
+- Abra o projeto no **PlatformIO** e faça as alteraçoes caso seja necessário.
+- Todas as bibliotecas serão gerenciadas automaticamente
+- Compile o firmware e faça upload para o **ESP32-2432S028**
+
+**4. Execute no dispositivo**
+- Desenhe um dígito no display touchscreen
+- O botão Test processa a imagem e exibe a predição em tempo real.
+- Use o botão “Limpar” para apagar o canvas e desenhar novamente
 
 ---
 
-## Como Rodar
-1. Treine e exporte o modelo em Python utilizando o **Notebook Jupyter** disponível em `training/train.ipynb`.  
-2. Configure, compile e faça o upload do código para o **ESP32-2432S028** via **PlatformIO**.  
-3. Após o upload, desenhe um dígito no display e visualize a predição em tempo real.  
-
-**Nota**: O código de teste `test/sample_inference.cpp` usa um sample do dataset mnist gerado com `training/sample_gen.ipynb` para inferencia.
+## Testes e Exemplos
+- O código de teste `test/sample_inference.cpp` realiza inferência com uma amostra do dataset MNIST.
+- Essa amostra é gerada com o notebook `training/sample_gen.ipynb`
