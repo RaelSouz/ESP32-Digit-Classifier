@@ -31,7 +31,7 @@
 *.out
 *.app
 
-# Others
+# Project
 .pio
 .vscode
 .venv/
@@ -40,3 +40,4 @@ __pycache__/
 .env
 .ipynb_checkpoints/
 .DS_Store
+training/model.keras
