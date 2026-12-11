@@ -52,6 +52,7 @@ void model_init(const void *buf)
 {
     // TFLite arena na heap
     tensor_arena = (uint8_t *)malloc(ARENA_SIZE);
+
     if (!tensor_arena)
     {
         Serial.println("Falha ao alocar tensor_arena!");
