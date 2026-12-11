@@ -1,4 +1,5 @@
 #include "model.h"
+#include <esp_timer.h>
 
 uint8_t *tensor_arena;
 
@@ -98,19 +99,16 @@ void inference(uint8_t *in, String &pred, String &prob, int8_t (&pvec)[LABEL_SIZ
     downscale_canvas_to_input(in);
 
     // Rodar inferência
-    unsigned long sTime, eTime;
-    sTime = millis();
+    int64_t start_us = esp_timer_get_time();
     if (interpreter->Invoke() != kTfLiteOk)
     {
         Serial.println("Erro na inferência!");
         delay(2000);
         return;
     }
-    else
-    {
-        eTime = millis();
-        Serial.printf("Inferência realizada com sucesso! (%dms)\n", eTime - sTime);
-    }
+    int64_t end_us = esp_timer_get_time();
+    int elapsed_ms = (int)((end_us - start_us) / 1000);
+    Serial.printf("Inferência: %d ms (%lld us)\n", elapsed_ms, end_us - start_us);
 
     // Desquantizar saída e pegar predição
     float out_s = output->params.scale;
@@ -133,7 +131,7 @@ void inference(uint8_t *in, String &pred, String &prob, int8_t (&pvec)[LABEL_SIZ
             top_pred = i;
         }
 
-        Serial.printf("%.6f ", val);
+        Serial.printf("%.4f ", val);
     }
     Serial.println();
 
