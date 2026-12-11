@@ -7,21 +7,7 @@ tflite::ErrorReporter *error_reporter;
 TfLiteTensor *input;
 TfLiteTensor *output;
 
-static inline float px_to_float(uint16_t *buf, size_t buf_w, int x, int y)
-{
-    uint16_t raw_px = buf[y * buf_w + x]; // pixel em RGB565
-
-    uint8_t r = (uint8_t)((raw_px >> 11) * 255 / 31);
-    uint8_t g = (uint8_t)(((raw_px >> 5) & 0x3F) * 255 / 63);
-    uint8_t b = (uint8_t)((raw_px & 0x1F) * 255 / 31);
-
-    uint8_t gray8 = (uint8_t)(0.299f * r + 0.587f * g + 0.114f * b);
-
-    // Normalizar e inverter: branco=0, preto=1
-    return 1.0f - gray8 / 255.0f;
-}
-
-void downscale_canvas_to_input(uint16_t *buf)
+void downscale_canvas_to_input(void *buf)
 {
     float xscale = (float)CANVAS_WIDTH / MNIST_SIZE;
     float yscale = (float)CANVAS_HEIGHT / MNIST_SIZE;
@@ -45,7 +31,9 @@ void downscale_canvas_to_input(uint16_t *buf)
             for (int j = ys; j < ye; j++)
                 for (int i = xs; i < xe; i++)
                 {
-                    float px = px_to_float(buf, CANVAS_WIDTH, i, j);
+                    // Modelo espera: branco=0, preto=1  →  invertemos
+                    uint8_t gray = ((uint8_t *)buf)[j * CANVAS_WIDTH + i];
+                    float px = 1.0f - gray / 255.0f;
                     if (px > max_val)
                         max_val = px;
                 }
@@ -103,7 +91,7 @@ void model_init(const void *buf)
     Serial.printf("RAM disponível: %dkb\n", (ESP.getFreeHeap() / 1024));
 }
 
-void inference(uint16_t *in, String &pred, String &prob, int8_t (&pvec)[LABEL_SIZE])
+void inference(uint8_t *in, String &pred, String &prob, int8_t (&pvec)[LABEL_SIZE])
 {
     // Pré-processamento da entrada
     downscale_canvas_to_input(in);

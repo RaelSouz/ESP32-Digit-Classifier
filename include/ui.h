@@ -8,7 +8,7 @@ extern SPIClass tsSPI;
 extern XPT2046_Touchscreen ts;
 
 extern lv_color_t draw_buf[DRAW_BUF_SIZE];
-extern uint16_t *canv_buf;
+extern uint8_t *canv_buf;
 
 extern lv_obj_t *ui_Main;
 extern lv_obj_t *ui_ClassProbabilities;

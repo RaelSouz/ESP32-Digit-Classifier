@@ -6,7 +6,7 @@ SPIClass tsSPI = SPIClass(VSPI);
 XPT2046_Touchscreen ts = XPT2046_Touchscreen(XPT2046_CS, XPT2046_IRQ);
 
 lv_color_t draw_buf[DRAW_BUF_SIZE];
-uint16_t *canv_buf;
+uint8_t *canv_buf;
 
 lv_obj_t *ui_Main;
 lv_obj_t *ui_ClassProbabilities;
@@ -54,21 +54,22 @@ void ui_init()
 
 void main_screean_create()
 {
-  // Tela Principal
+  // Main screen
   ui_Main = lv_obj_create(NULL);
   lv_obj_remove_flag(ui_Main, LV_OBJ_FLAG_SCROLLABLE);
 
-  // Canva para desenho
+  // Canva for draw
   ui_DrawBox = lv_canvas_create(ui_Main);
 
-  canv_buf = (uint16_t *)malloc(CANVAS_WIDTH * CANVAS_HEIGHT * sizeof(uint16_t));
+  // L8 = 1 byte/pixel (grayscale)
+  canv_buf = (uint8_t *)malloc(CANVAS_WIDTH * CANVAS_HEIGHT * sizeof(uint8_t));
   if (!canv_buf)
   {
     Serial.println("Falha ao alocar canvas!");
   }
   else
   {
-    lv_canvas_set_buffer(ui_DrawBox, canv_buf, CANVAS_WIDTH, CANVAS_HEIGHT, LV_COLOR_FORMAT_RGB565);
+    lv_canvas_set_buffer(ui_DrawBox, canv_buf, CANVAS_WIDTH, CANVAS_HEIGHT, LV_COLOR_FORMAT_L8);
   }
 
   lv_obj_add_event_cb(ui_DrawBox, canvas_event_cb, LV_EVENT_ALL, NULL);
@@ -307,7 +308,7 @@ void draw_brush(lv_obj_t *cv, int x0, int y0, uint8_t radius, uint8_t gray)
       if (dist2 > r2)
         continue;
 
-      // Antialiasing simples
+      // Simple Antialiasing
       float factor = 1.0f - ((float)dist2 / r2);
       if (factor < 0)
         factor = 0;
@@ -316,12 +317,15 @@ void draw_brush(lv_obj_t *cv, int x0, int y0, uint8_t radius, uint8_t gray)
 
       uint8_t opa = (uint8_t)(factor * 255);
 
-      // Cor grayscale
-      lv_color_t c = lv_color_make(gray, gray, gray);
-
-      lv_canvas_set_px(cv, x, y, c, opa);
+      // Escrita no buffer L8
+      uint8_t *buf = (uint8_t *)lv_canvas_get_buf(cv);
+      uint8_t current = buf[y * CANVAS_WIDTH + x];
+      // Blend: new = current * (1-opa/255) + gray * (opa/255)
+      uint16_t blended = (current * (255 - opa) + gray * opa) >> 8;
+      buf[y * CANVAS_WIDTH + x] = (uint8_t)blended;
     }
   }
+  lv_obj_invalidate(cv);
 }
 
 bool get_point_on_obj(lv_obj_t *obj, lv_point_t *out)

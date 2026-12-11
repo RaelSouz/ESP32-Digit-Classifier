@@ -14,4 +14,4 @@ extern TfLiteTensor *input;
 extern TfLiteTensor *output;
 
 void model_init(const void *buf);
-void inference(uint16_t *in, String &pred, String &prob, int8_t (&pvec)[LABEL_SIZE]);
+void inference(uint8_t *in, String &pred, String &prob, int8_t (&pvec)[LABEL_SIZE]);
