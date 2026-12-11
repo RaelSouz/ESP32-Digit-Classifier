@@ -1,0 +1,112 @@
+{
+  "seed": 42,
+  "epochs_run": 8,
+  "best_epoch": 5,
+  "parameters": 30762,
+  "keras_float32_accuracy": 0.9866,
+  "int8_accuracy": 0.9864,
+  "keras_int8_agreement": 0.9994,
+  "int8_model_kb": 37.0,
+  "input_quantization": {
+    "scale": 0.003921568859368563,
+    "zero_point": -128
+  },
+  "output_quantization": {
+    "scale": 0.00390625,
+    "zero_point": -128
+  },
+  "per_digit": {
+    "0": {
+      "precision": 0.9919,
+      "recall": 0.9949,
+      "f1": 0.9934,
+      "support": 980
+    },
+    "1": {
+      "precision": 0.9878,
+      "recall": 0.9982,
+      "f1": 0.993,
+      "support": 1135
+    },
+    "2": {
+      "precision": 0.9892,
+      "recall": 0.9787,
+      "f1": 0.9839,
+      "support": 1032
+    },
+    "3": {
+      "precision": 0.9804,
+      "recall": 0.9921,
+      "f1": 0.9862,
+      "support": 1010
+    },
+    "4": {
+      "precision": 0.9918,
+      "recall": 0.9868,
+      "f1": 0.9893,
+      "support": 982
+    },
+    "5": {
+      "precision": 0.981,
+      "recall": 0.9832,
+      "f1": 0.9821,
+      "support": 892
+    },
+    "6": {
+      "precision": 0.9958,
+      "recall": 0.9823,
+      "f1": 0.989,
+      "support": 958
+    },
+    "7": {
+      "precision": 0.9825,
+      "recall": 0.9825,
+      "f1": 0.9825,
+      "support": 1028
+    },
+    "8": {
+      "precision": 0.9896,
+      "recall": 0.9774,
+      "f1": 0.9835,
+      "support": 974
+    },
+    "9": {
+      "precision": 0.9745,
+      "recall": 0.9861,
+      "f1": 0.9803,
+      "support": 1009
+    }
+  },
+  "top_confusions": [
+    {
+      "true": 4,
+      "predicted": 9,
+      "count": 10
+    },
+    {
+      "true": 5,
+      "predicted": 3,
+      "count": 10
+    },
+    {
+      "true": 2,
+      "predicted": 7,
+      "count": 8
+    },
+    {
+      "true": 8,
+      "predicted": 9,
+      "count": 7
+    },
+    {
+      "true": 6,
+      "predicted": 5,
+      "count": 6
+    }
+  ],
+  "versions": {
+    "python": "3.14.4",
+    "tensorflow": "2.22.0",
+    "numpy": "2.5.5"
+  }
+}
