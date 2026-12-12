@@ -227,16 +227,76 @@ void main_screean_create()
   Serial.println("Tela principal criada.");
 }
 
+static void draw_line_on_canvas(lv_obj_t *cv, int x0, int y0, int x1, int y1, uint8_t radius, uint8_t gray)
+{
+    int dx = abs(x1 - x0);
+    int dy = -abs(y1 - y0);
+    int sx = x0 < x1 ? 1 : -1;
+    int sy = y0 < y1 ? 1 : -1;
+    int err = dx + dy;
+
+    uint8_t *buf = (uint8_t *)lv_canvas_get_buf(cv);
+    int w = CANVAS_WIDTH;
+    int h = CANVAS_HEIGHT;
+    int r2 = radius * radius;
+
+    while (true) {
+        for (int py = -radius; py <= radius; py++) {
+            int y = y0 + py;
+            if (y < 0 || y >= h) continue;
+            for (int px = -radius; px <= radius; px++) {
+                int x = x0 + px;
+                if (x < 0 || x >= w) continue;
+                int dist2 = px * px + py * py;
+                if (dist2 > r2) continue;
+                float factor = 1.0f - (float)dist2 / r2;
+                if (factor < 0) factor = 0;
+                if (factor > 1) factor = 1;
+                uint8_t opa = (uint8_t)(factor * 255);
+                uint8_t current = buf[y * w + x];
+                uint16_t blended = (current * (255 - opa) + gray * opa) >> 8;
+                buf[y * w + x] = (uint8_t)blended;
+            }
+        }
+
+        if (x0 == x1 && y0 == y1) break;
+        int e2 = 2 * err;
+        if (e2 >= dy) { err += dy; x0 += sx; }
+        if (e2 <= dx) { err += dx; y0 += sy; }
+    }
+    lv_obj_invalidate(cv);
+}
+
 void canvas_event_cb(lv_event_t *e)
 {
-  if (lv_event_get_code(e) == LV_EVENT_PRESSING)
-  {
+    lv_event_code_t code = lv_event_get_code(e);
     lv_point_t p;
-    if (get_point_on_obj(ui_DrawBox, &p))
-    {
-      draw_brush(ui_DrawBox, p.x, p.y, 4, 100);
+
+    static int prev_x = -1, prev_y = -1;
+    static bool has_prev = false;
+
+    if (code == LV_EVENT_PRESSED) {
+        if (get_point_on_obj(ui_DrawBox, &p)) {
+            prev_x = p.x;
+            prev_y = p.y;
+            has_prev = true;
+            draw_brush(ui_DrawBox, p.x, p.y, 4, 100);
+        }
     }
-  }
+    else if (code == LV_EVENT_PRESSING) {
+        if (get_point_on_obj(ui_DrawBox, &p)) {
+            if (has_prev) {
+                draw_line_on_canvas(ui_DrawBox, prev_x, prev_y, p.x, p.y, 4, 100);
+            }
+            prev_x = p.x;
+            prev_y = p.y;
+            has_prev = true;
+        }
+    }
+    else if (code == LV_EVENT_RELEASED || code == LV_EVENT_PRESS_LOST) {
+        has_prev = false;
+        prev_x = prev_y = -1;
+    }
 }
 
 void clear_event_cb(lv_event_t *e)

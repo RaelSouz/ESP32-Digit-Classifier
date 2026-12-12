@@ -30,6 +30,7 @@ LV_IMG_DECLARE(CLEAN_ICON);
 
 void ui_init();
 void main_screean_create();
+static void draw_line_on_canvas(lv_obj_t *cv, int x0, int y0, int x1, int y1, uint8_t radius, uint8_t gray);
 void canvas_event_cb(lv_event_t *e);
 void clear_event_cb(lv_event_t *e);
 void test_event_cb(lv_event_t *e);
