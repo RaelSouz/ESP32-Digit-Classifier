@@ -216,6 +216,11 @@ void main_screean_create()
     lv_obj_set_style_text_align(ui_Top3Pct[i], LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_color(ui_Top3Pct[i], bar_text_colors[i], LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_Top3Pct[i], &lv_font_montserrat_16, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    // Empty state: hide Top 3 until first classification
+    lv_obj_add_flag(ui_Top3Digit[i], LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(ui_Top3Bar[i], LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(ui_Top3Pct[i], LV_OBJ_FLAG_HIDDEN);
   }
 
   // Inference title: y=168, 12px, left aligned, #616161
@@ -269,59 +274,11 @@ void main_screean_create()
   lv_label_set_text(ui_ProbLabel, "--");
   lv_obj_set_style_text_color(ui_ProbLabel, lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
 
-  // Empty state: hide Top 3 until first classification
-  for (int i = 0; i < 3; i++)
-  {
-    lv_obj_add_flag(ui_Top3Digit[i], LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(ui_Top3Bar[i], LV_OBJ_FLAG_HIDDEN);
-    lv_obj_add_flag(ui_Top3Pct[i], LV_OBJ_FLAG_HIDDEN);
-  }
-
   // Classify disabled, 35% opacity
   lv_obj_add_state(ui_Classify, LV_STATE_DISABLED);
   lv_obj_set_style_bg_opa(ui_Classify, 89, LV_PART_MAIN | LV_STATE_DEFAULT);
 
   Serial.println("Main screen created.");
-}
-
-void draw_line_on_canvas(lv_obj_t *cv, int x0, int y0, int x1, int y1, uint8_t radius, uint8_t gray)
-{
-    int dx = abs(x1 - x0);
-    int dy = -abs(y1 - y0);
-    int sx = x0 < x1 ? 1 : -1;
-    int sy = y0 < y1 ? 1 : -1;
-    int err = dx + dy;
-
-    uint8_t *buf = (uint8_t *)lv_canvas_get_buf(cv);
-    int w = CANVAS_WIDTH;
-    int h = CANVAS_HEIGHT;
-    int r2 = radius * radius;
-
-    while (true) {
-        for (int py = -radius; py <= radius; py++) {
-            int y = y0 + py;
-            if (y < 0 || y >= h) continue;
-            for (int px = -radius; px <= radius; px++) {
-                int x = x0 + px;
-                if (x < 0 || x >= w) continue;
-                int dist2 = px * px + py * py;
-                if (dist2 > r2) continue;
-                float factor = 1.0f - (float)dist2 / r2;
-                if (factor < 0) factor = 0;
-                if (factor > 1) factor = 1;
-                uint8_t opa = (uint8_t)(factor * 255);
-                uint8_t current = buf[y * w + x];
-                uint16_t blended = (current * (255 - opa) + gray * opa) >> 8;
-                buf[y * w + x] = (uint8_t)blended;
-            }
-        }
-
-        if (x0 == x1 && y0 == y1) break;
-        int e2 = 2 * err;
-        if (e2 >= dy) { err += dy; x0 += sx; }
-        if (e2 <= dx) { err += dx; y0 += sy; }
-    }
-    lv_obj_invalidate(cv);
 }
 
 void canvas_event_cb(lv_event_t *e)
@@ -460,7 +417,8 @@ void classify_event_cb(lv_event_t *e)
         lv_label_set_text(ui_Top3Pct[i], pct);
         lv_obj_set_style_text_color(ui_Top3Pct[i], bar_text_colors[i], LV_PART_MAIN | LV_STATE_DEFAULT);
 
-        lv_bar_set_value(ui_Top3Bar[i], top_val[i], LV_ANIM_OFF);
+        // Animates the bar to the percentage value
+        lv_bar_set_value(ui_Top3Bar[i], top_val[i], LV_ANIM_ON);
       }
       else
       {
@@ -470,11 +428,8 @@ void classify_event_cb(lv_event_t *e)
         lv_obj_set_style_text_color(ui_Top3Pct[i], bar_text_colors[i], LV_PART_MAIN | LV_STATE_DEFAULT);
         lv_bar_set_value(ui_Top3Bar[i], 0, LV_ANIM_OFF);
       }
-    }
 
-    // Show Top 3 after classification
-    for (int i = 0; i < 3; i++)
-    {
+      // Shows the Top 3 components after the classification
       lv_obj_clear_flag(ui_Top3Digit[i], LV_OBJ_FLAG_HIDDEN);
       lv_obj_clear_flag(ui_Top3Bar[i], LV_OBJ_FLAG_HIDDEN);
       lv_obj_clear_flag(ui_Top3Pct[i], LV_OBJ_FLAG_HIDDEN);
@@ -516,6 +471,46 @@ void touchscreen_cb(lv_indev_t *indev, lv_indev_data_t *data)
   {
     data->state = LV_INDEV_STATE_RELEASED;
   }
+}
+
+void draw_line_on_canvas(lv_obj_t *cv, int x0, int y0, int x1, int y1, uint8_t radius, uint8_t gray)
+{
+    int dx = abs(x1 - x0);
+    int dy = -abs(y1 - y0);
+    int sx = x0 < x1 ? 1 : -1;
+    int sy = y0 < y1 ? 1 : -1;
+    int err = dx + dy;
+
+    uint8_t *buf = (uint8_t *)lv_canvas_get_buf(cv);
+    int w = CANVAS_WIDTH;
+    int h = CANVAS_HEIGHT;
+    int r2 = radius * radius;
+
+    while (true) {
+        for (int py = -radius; py <= radius; py++) {
+            int y = y0 + py;
+            if (y < 0 || y >= h) continue;
+            for (int px = -radius; px <= radius; px++) {
+                int x = x0 + px;
+                if (x < 0 || x >= w) continue;
+                int dist2 = px * px + py * py;
+                if (dist2 > r2) continue;
+                float factor = 1.0f - (float)dist2 / r2;
+                if (factor < 0) factor = 0;
+                if (factor > 1) factor = 1;
+                uint8_t opa = (uint8_t)(factor * 255);
+                uint8_t current = buf[y * w + x];
+                uint16_t blended = (current * (255 - opa) + gray * opa) >> 8;
+                buf[y * w + x] = (uint8_t)blended;
+            }
+        }
+
+        if (x0 == x1 && y0 == y1) break;
+        int e2 = 2 * err;
+        if (e2 >= dy) { err += dy; x0 += sx; }
+        if (e2 <= dx) { err += dx; y0 += sy; }
+    }
+    lv_obj_invalidate(cv);
 }
 
 void draw_brush(lv_obj_t *cv, int x0, int y0, uint8_t radius, uint8_t gray)

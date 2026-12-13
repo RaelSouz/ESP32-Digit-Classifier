@@ -3,7 +3,7 @@
 #define SCREEN_WIDTH    240
 #define SCREEN_HEIGHT   320
 
-#define ARENA_SIZE      18 * 1024 // Arena de memória para o modelo
+#define ARENA_SIZE      18 * 1024 // Memory arena for the model
 #define MNIST_SIZE      28
 #define LABEL_SIZE      10
 
