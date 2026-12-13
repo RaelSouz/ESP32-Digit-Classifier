@@ -16,7 +16,9 @@ lv_obj_t *ui_Panel;
 lv_obj_t *ui_DigitLabel;
 lv_obj_t *ui_ConfLabel;
 lv_obj_t *ui_ProbLabel;
-
+lv_obj_t *ui_Top3Digit[3];
+lv_obj_t *ui_Top3Bar[3];
+lv_obj_t *ui_Top3Pct[3];
 
 void ui_init()
 {
@@ -124,38 +126,93 @@ void main_screean_create()
   lv_obj_set_style_radius(ui_Panel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_pad_all(ui_Panel, 8, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-  // Digit
+  // Digit: y=0, 44px (48 available), center, #212121
   ui_DigitLabel = lv_label_create(ui_Panel);
   lv_label_set_text(ui_DigitLabel, "-");
   lv_obj_set_width(ui_DigitLabel, LV_SIZE_CONTENT);
   lv_obj_set_height(ui_DigitLabel, LV_SIZE_CONTENT);
-  lv_obj_set_align(ui_DigitLabel, LV_ALIGN_CENTER);
+  lv_obj_set_align(ui_DigitLabel, LV_ALIGN_TOP_MID);
   lv_obj_set_x(ui_DigitLabel, 0);
   lv_obj_set_y(ui_DigitLabel, 0);
   lv_obj_set_style_text_color(ui_DigitLabel, lv_color_hex(0x212121), LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_font(ui_DigitLabel, &lv_font_montserrat_44, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-  // Confidence title
+  // Confidence title: y=54, 12px, center, #616161
   ui_ConfLabel = lv_label_create(ui_Panel);
   lv_label_set_text(ui_ConfLabel, "Confidence");
   lv_obj_set_width(ui_ConfLabel, LV_SIZE_CONTENT);
   lv_obj_set_height(ui_ConfLabel, LV_SIZE_CONTENT);
-  lv_obj_set_align(ui_ConfLabel, LV_ALIGN_CENTER);
+  lv_obj_set_align(ui_ConfLabel, LV_ALIGN_TOP_MID);
   lv_obj_set_x(ui_ConfLabel, 0);
   lv_obj_set_y(ui_ConfLabel, 54);
   lv_obj_set_style_text_color(ui_ConfLabel, lv_color_hex(0x616161), LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_font(ui_ConfLabel, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-  // Probability value
+  // Probability value: y=68, 22px (16 available), center, #212121
   ui_ProbLabel = lv_label_create(ui_Panel);
   lv_label_set_text(ui_ProbLabel, "--");
   lv_obj_set_width(ui_ProbLabel, LV_SIZE_CONTENT);
   lv_obj_set_height(ui_ProbLabel, LV_SIZE_CONTENT);
-  lv_obj_set_align(ui_ProbLabel, LV_ALIGN_CENTER);
+  lv_obj_set_align(ui_ProbLabel, LV_ALIGN_TOP_MID);
   lv_obj_set_x(ui_ProbLabel, 0);
   lv_obj_set_y(ui_ProbLabel, 68);
   lv_obj_set_style_text_color(ui_ProbLabel, lv_color_hex(0x212121), LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_text_font(ui_ProbLabel, &lv_font_montserrat_22, LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_text_font(ui_ProbLabel, &lv_font_montserrat_16, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+  // Top 3 bars inside panel
+  const lv_color_t bar_colors[3] = {
+    lv_color_hex(0x2196F3),
+    lv_color_hex(0x64B5F6),
+    lv_color_hex(0x90CAF9)
+  };
+  const lv_color_t bar_text_colors[3] = {
+    lv_color_hex(0x0D6EBD),
+    lv_color_hex(0x212121),
+    lv_color_hex(0x616161)
+  };
+
+  for (int i = 0; i < 3; i++)
+  {
+    int y = 98 + i * 22;   // 98, 120, 142
+
+    // Digit label: x=0, width 14, left aligned
+    ui_Top3Digit[i] = lv_label_create(ui_Panel);
+    lv_label_set_text(ui_Top3Digit[i], "-");
+    lv_obj_set_width(ui_Top3Digit[i], 14);
+    lv_obj_set_height(ui_Top3Digit[i], LV_SIZE_CONTENT);
+    lv_obj_set_align(ui_Top3Digit[i], LV_ALIGN_TOP_LEFT);
+    lv_obj_set_x(ui_Top3Digit[i], 0);
+    lv_obj_set_y(ui_Top3Digit[i], y);
+    lv_obj_set_style_text_color(ui_Top3Digit[i], bar_text_colors[i], LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_Top3Digit[i], &lv_font_montserrat_16, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    // Bar track: x=18, 44x10, radius 5, track #E8E8E8
+    ui_Top3Bar[i] = lv_bar_create(ui_Panel);
+    lv_obj_set_width(ui_Top3Bar[i], 44);
+    lv_obj_set_height(ui_Top3Bar[i], 10);
+    lv_obj_set_align(ui_Top3Bar[i], LV_ALIGN_TOP_LEFT);
+    lv_obj_set_x(ui_Top3Bar[i], 18);
+    lv_obj_set_y(ui_Top3Bar[i], y + 1);
+    lv_obj_set_style_bg_color(ui_Top3Bar[i], lv_color_hex(0xE8E8E8), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_Top3Bar[i], 100, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(ui_Top3Bar[i], 5, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_Top3Bar[i], bar_colors[i], LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(ui_Top3Bar[i], 5, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_bar_set_range(ui_Top3Bar[i], 0, 100);
+    lv_bar_set_value(ui_Top3Bar[i], 0, LV_ANIM_OFF);
+
+    // Percentage: x=66, width 38, right aligned
+    ui_Top3Pct[i] = lv_label_create(ui_Panel);
+    lv_label_set_text(ui_Top3Pct[i], "--");
+    lv_obj_set_width(ui_Top3Pct[i], 38);
+    lv_obj_set_height(ui_Top3Pct[i], LV_SIZE_CONTENT);
+    lv_obj_set_align(ui_Top3Pct[i], LV_ALIGN_TOP_LEFT);
+    lv_obj_set_x(ui_Top3Pct[i], 66);
+    lv_obj_set_y(ui_Top3Pct[i], y);
+    lv_obj_set_style_text_align(ui_Top3Pct[i], LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_Top3Pct[i], bar_text_colors[i], LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_font(ui_Top3Pct[i], &lv_font_montserrat_16, LV_PART_MAIN | LV_STATE_DEFAULT);
+  }
 
   Serial.println("Main screen created.");
 }
