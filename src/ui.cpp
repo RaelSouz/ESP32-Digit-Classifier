@@ -19,6 +19,10 @@ lv_obj_t *ui_ProbLabel;
 lv_obj_t *ui_Top3Digit[3];
 lv_obj_t *ui_Top3Bar[3];
 lv_obj_t *ui_Top3Pct[3];
+lv_obj_t *ui_InferenceLabel;
+lv_obj_t *ui_TimeDot;
+lv_obj_t *ui_TimeLabel;
+lv_obj_t *ui_CanvasHint;
 
 void ui_init()
 {
@@ -214,6 +218,69 @@ void main_screean_create()
     lv_obj_set_style_text_font(ui_Top3Pct[i], &lv_font_montserrat_16, LV_PART_MAIN | LV_STATE_DEFAULT);
   }
 
+  // Inference title: y=168, 12px, center, #616161
+  ui_InferenceLabel = lv_label_create(ui_Panel);
+  lv_label_set_text(ui_InferenceLabel, "Inference");
+  lv_obj_set_width(ui_InferenceLabel, LV_SIZE_CONTENT);
+  lv_obj_set_height(ui_InferenceLabel, LV_SIZE_CONTENT);
+  lv_obj_set_align(ui_InferenceLabel, LV_ALIGN_TOP_MID);
+  lv_obj_set_x(ui_InferenceLabel, 0);
+  lv_obj_set_y(ui_InferenceLabel, 168);
+  lv_obj_set_style_text_color(ui_InferenceLabel, lv_color_hex(0x616161), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_text_font(ui_InferenceLabel, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+  // Time dot: 7px circle, y=182, #BDBDBD (empty state)
+  ui_TimeDot = lv_obj_create(ui_Panel);
+  lv_obj_set_width(ui_TimeDot, 7);
+  lv_obj_set_height(ui_TimeDot, 7);
+  lv_obj_set_align(ui_TimeDot, LV_ALIGN_TOP_LEFT);
+  lv_obj_set_x(ui_TimeDot, 8);
+  lv_obj_set_y(ui_TimeDot, 182);
+  lv_obj_set_style_radius(ui_TimeDot, 7, LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_bg_color(ui_TimeDot, lv_color_hex(0xBDBDBD), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_bg_opa(ui_TimeDot, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+  // Time label: "-- ms", 18px, y=182, #9E9E9E (empty state)
+  ui_TimeLabel = lv_label_create(ui_Panel);
+  lv_label_set_text(ui_TimeLabel, "-- ms");
+  lv_obj_set_width(ui_TimeLabel, LV_SIZE_CONTENT);
+  lv_obj_set_height(ui_TimeLabel, LV_SIZE_CONTENT);
+  lv_obj_set_align(ui_TimeLabel, LV_ALIGN_TOP_LEFT);
+  lv_obj_set_x(ui_TimeLabel, 18);
+  lv_obj_set_y(ui_TimeLabel, 182);
+  lv_obj_set_style_text_color(ui_TimeLabel, lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_text_font(ui_TimeLabel, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+  // Empty canvas hint: "Draw a digit", 14px #6B6B6B, centered on canvas
+  ui_CanvasHint = lv_label_create(ui_DrawBox);
+  lv_label_set_text(ui_CanvasHint, "Draw a digit");
+  lv_obj_set_width(ui_CanvasHint, LV_SIZE_CONTENT);
+  lv_obj_set_height(ui_CanvasHint, LV_SIZE_CONTENT);
+  lv_obj_set_align(ui_CanvasHint, LV_ALIGN_CENTER);
+  lv_obj_set_style_text_color(ui_CanvasHint, lv_color_hex(0x6B6B6B), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_text_font(ui_CanvasHint, &lv_font_montserrat_14, LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_clear_flag(ui_CanvasHint, LV_OBJ_FLAG_CLICKABLE);
+
+  // Empty state
+  lv_label_set_text(ui_DigitLabel, "-");
+  lv_obj_set_style_text_color(ui_DigitLabel, lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
+
+  lv_label_set_text(ui_ProbLabel, "--");
+  lv_obj_set_style_text_color(ui_ProbLabel, lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
+
+  for (int i = 0; i < 3; i++)
+  {
+    lv_label_set_text(ui_Top3Digit[i], "-");
+    lv_obj_set_style_text_color(ui_Top3Digit[i], lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_label_set_text(ui_Top3Pct[i], "--");
+    lv_obj_set_style_text_color(ui_Top3Pct[i], lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_bar_set_value(ui_Top3Bar[i], 0, LV_ANIM_OFF);
+  }
+
+  // Classify disabled, 35% opacity
+  lv_obj_add_state(ui_Classify, LV_STATE_DISABLED);
+  lv_obj_set_style_bg_opa(ui_Classify, 89, LV_PART_MAIN | LV_STATE_DEFAULT);
+
   Serial.println("Main screen created.");
 }
 
@@ -271,6 +338,12 @@ void canvas_event_cb(lv_event_t *e)
             prev_y = p.y;
             has_prev = true;
             draw_brush(ui_DrawBox, p.x, p.y, 4, 100);
+
+            // Re-enable Classify and hide hint when user starts drawing
+            lv_obj_clear_state(ui_Classify, LV_STATE_DISABLED);
+            lv_obj_set_style_bg_opa(ui_Classify, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_add_flag(ui_CanvasHint, LV_OBJ_FLAG_HIDDEN);
+            lv_obj_invalidate(ui_DrawBox);
         }
     }
     else if (code == LV_EVENT_PRESSING) {
@@ -294,6 +367,31 @@ void clean_event_cb(lv_event_t *e)
   if (lv_event_get_code(e) == LV_EVENT_CLICKED)
   {
     lv_canvas_fill_bg(ui_DrawBox, lv_color_white(), LV_OPA_100);
+
+    lv_label_set_text(ui_DigitLabel, "-");
+    lv_obj_set_style_text_color(ui_DigitLabel, lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    lv_label_set_text(ui_ProbLabel, "--");
+    lv_obj_set_style_text_color(ui_ProbLabel, lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    for (int i = 0; i < 3; i++)
+    {
+      lv_label_set_text(ui_Top3Digit[i], "-");
+      lv_obj_set_style_text_color(ui_Top3Digit[i], lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
+      lv_label_set_text(ui_Top3Pct[i], "--");
+      lv_obj_set_style_text_color(ui_Top3Pct[i], lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
+      lv_bar_set_value(ui_Top3Bar[i], 0, LV_ANIM_OFF);
+    }
+
+    lv_label_set_text(ui_TimeLabel, "-- ms");
+    lv_obj_set_style_text_color(ui_TimeLabel, lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_TimeDot, lv_color_hex(0xBDBDBD), LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    lv_obj_add_state(ui_Classify, LV_STATE_DISABLED);
+    lv_obj_set_style_bg_opa(ui_Classify, 89, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    lv_obj_clear_flag(ui_CanvasHint, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_invalidate(ui_DrawBox);
   }
 }
 
@@ -302,9 +400,92 @@ void classify_event_cb(lv_event_t *e)
   if (lv_event_get_code(e) == LV_EVENT_CLICKED)
   {
     String pd, pb;
-    int8 pvec[LABEL_SIZE];
+    int8_t pvec[LABEL_SIZE];
     int ms = inference(canv_buf, pd, pb, pvec);
-    (void)ms; 
+
+    // Digit and confidence
+    lv_label_set_text(ui_DigitLabel, pd.c_str());
+    lv_obj_set_style_text_color(ui_DigitLabel, lv_color_hex(0x212121), LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    lv_label_set_text(ui_ProbLabel, pb.c_str());
+    lv_obj_set_style_text_color(ui_ProbLabel, lv_color_hex(0x212121), LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    // Top 3: find indices of the 3 highest percentages
+    int8_t top_idx[3] = {-1, -1, -1};
+    int8_t top_val[3] = {0, 0, 0};
+
+    for (int i = 0; i < LABEL_SIZE; i++)
+    {
+      int8_t v = pvec[i];
+      if (v < 0) v = 0;
+      for (int t = 0; t < 3; t++)
+      {
+        if (v > top_val[t])
+        {
+          // shift lower ones down
+          for (int s = 2; s > t; s--)
+          {
+            top_idx[s] = top_idx[s - 1];
+            top_val[s] = top_val[s - 1];
+          }
+          top_idx[t] = i;
+          top_val[t] = v;
+          break;
+        }
+      }
+    }
+
+    // Fill top 3 rows
+    const lv_color_t bar_colors[3] = {
+      lv_color_hex(0x2196F3),
+      lv_color_hex(0x64B5F6),
+      lv_color_hex(0x90CAF9)
+    };
+    const lv_color_t bar_text_colors[3] = {
+      lv_color_hex(0x0D6EBD),
+      lv_color_hex(0x212121),
+      lv_color_hex(0x616161)
+    };
+
+    for (int i = 0; i < 3; i++)
+    {
+      if (top_idx[i] >= 0)
+      {
+        char d[2] = {char('0' + top_idx[i]), '\0'};
+        lv_label_set_text(ui_Top3Digit[i], d);
+        lv_obj_set_style_text_color(ui_Top3Digit[i], bar_text_colors[i], LV_PART_MAIN | LV_STATE_DEFAULT);
+
+        char pct[8];
+        snprintf(pct, sizeof(pct), "%d%%", top_val[i]);
+        lv_label_set_text(ui_Top3Pct[i], pct);
+        lv_obj_set_style_text_color(ui_Top3Pct[i], bar_text_colors[i], LV_PART_MAIN | LV_STATE_DEFAULT);
+
+        lv_bar_set_value(ui_Top3Bar[i], top_val[i], LV_ANIM_OFF);
+      }
+      else
+      {
+        lv_label_set_text(ui_Top3Digit[i], "-");
+        lv_obj_set_style_text_color(ui_Top3Digit[i], bar_text_colors[i], LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_label_set_text(ui_Top3Pct[i], "--");
+        lv_obj_set_style_text_color(ui_Top3Pct[i], bar_text_colors[i], LV_PART_MAIN | LV_STATE_DEFAULT);
+        lv_bar_set_value(ui_Top3Bar[i], 0, LV_ANIM_OFF);
+      }
+    }
+
+    // Inference time
+    char time_str[16];
+    snprintf(time_str, sizeof(time_str), "%d ms", ms);
+    lv_label_set_text(ui_TimeLabel, time_str);
+    lv_obj_set_style_text_color(ui_TimeLabel, lv_color_hex(0x212121), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_TimeDot, lv_color_hex(0x2196F3), LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    // Enable Classify button
+    lv_obj_clear_state(ui_Classify, LV_STATE_DISABLED);
+    lv_obj_set_style_bg_opa(ui_Classify, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+    // Hide canvas hint
+    lv_obj_add_flag(ui_CanvasHint, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_invalidate(ui_DrawBox);
   }
 }
 

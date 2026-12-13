@@ -21,6 +21,10 @@ extern lv_obj_t *ui_ProbLabel;
 extern lv_obj_t *ui_Top3Digit[3];
 extern lv_obj_t *ui_Top3Bar[3];
 extern lv_obj_t *ui_Top3Pct[3];
+extern lv_obj_t *ui_InferenceLabel;
+extern lv_obj_t *ui_TimeDot;
+extern lv_obj_t *ui_TimeLabel;
+extern lv_obj_t *ui_CanvasHint;
 
 LV_IMG_DECLARE(CLEAN_ICON);
 
