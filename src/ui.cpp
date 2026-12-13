@@ -35,7 +35,7 @@ void ui_init()
   ts.begin(tsSPI);
   ts.setRotation(2);
 
-  Serial.println("Touchscreen configurado.");
+  Serial.println("Touchscreen configured.");
 
   lv_display_t *disp;
   disp = lv_tft_espi_create(SCREEN_WIDTH, SCREEN_HEIGHT, draw_buf, sizeof(draw_buf));
@@ -45,11 +45,11 @@ void ui_init()
   lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);
   lv_indev_set_read_cb(indev, touchscreen_cb);
 
-  Serial.println("Display configurado.");
+  Serial.println("Display configured.");
 
   main_screean_create();
   lv_disp_load_scr(ui_Main);
-  Serial.println("Tela principal carregada.");
+  Serial.println("Main screen loaded.");
 }
 
 void main_screean_create()
@@ -57,174 +57,9 @@ void main_screean_create()
   // Main screen
   ui_Main = lv_obj_create(NULL);
   lv_obj_remove_flag(ui_Main, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_style_bg_color(ui_Main, lv_color_hex(0xF5F5F5), LV_PART_MAIN | LV_STATE_DEFAULT);
 
-  // Canva for draw
-  ui_DrawBox = lv_canvas_create(ui_Main);
-
-  // L8 = 1 byte/pixel (grayscale)
-  canv_buf = (uint8_t *)malloc(CANVAS_WIDTH * CANVAS_HEIGHT * sizeof(uint8_t));
-  if (!canv_buf)
-  {
-    Serial.println("Falha ao alocar canvas!");
-  }
-  else
-  {
-    lv_canvas_set_buffer(ui_DrawBox, canv_buf, CANVAS_WIDTH, CANVAS_HEIGHT, LV_COLOR_FORMAT_L8);
-  }
-
-  lv_obj_add_event_cb(ui_DrawBox, canvas_event_cb, LV_EVENT_ALL, NULL);
-  lv_canvas_fill_bg(ui_DrawBox, lv_color_white(), LV_OPA_100);
-  lv_obj_add_flag(ui_DrawBox, LV_OBJ_FLAG_CLICKABLE);
-  lv_obj_set_width(ui_DrawBox, CANVAS_WIDTH);
-  lv_obj_set_height(ui_DrawBox, CANVAS_WIDTH);
-  lv_obj_set_x(ui_DrawBox, 10);
-  lv_obj_set_y(ui_DrawBox, 10);
-  lv_obj_remove_flag(ui_DrawBox, LV_OBJ_FLAG_SCROLLABLE);
-  lv_obj_set_style_radius(ui_DrawBox, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_border_color(ui_DrawBox, lv_color_hex(0x808080), LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_border_opa(ui_DrawBox, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_border_width(ui_DrawBox, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-  // Label para predição
-  ui_Prediction = lv_label_create(ui_Main);
-  lv_obj_set_width(ui_Prediction, 150);
-  lv_obj_set_height(ui_Prediction, 65);
-  lv_obj_set_x(ui_Prediction, 160);
-  lv_obj_set_y(ui_Prediction, 10);
-  lv_label_set_text(ui_Prediction, "Prediction:");
-
-  ui_PDValue = lv_label_create(ui_Prediction);
-  lv_label_set_text(ui_PDValue, "");
-  lv_obj_set_width(ui_PDValue, LV_SIZE_CONTENT);
-  lv_obj_set_height(ui_PDValue, LV_SIZE_CONTENT);
-  lv_obj_set_x(ui_PDValue, 0);
-  lv_obj_set_y(ui_PDValue, 10);
-  lv_obj_set_align(ui_PDValue, LV_ALIGN_CENTER);
-  lv_obj_set_style_text_color(ui_PDValue, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_text_opa(ui_PDValue, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_text_font(ui_PDValue, &lv_font_montserrat_48, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-  // Label para probabilidade
-  ui_Probability = lv_label_create(ui_Main);
-  lv_obj_set_width(ui_Probability, LV_SIZE_CONTENT);
-  lv_obj_set_height(ui_Probability, LV_SIZE_CONTENT);
-  lv_obj_set_x(ui_Probability, 160);
-  lv_obj_set_y(ui_Probability, 85);
-  lv_label_set_text(ui_Probability, "Probability:");
-
-  ui_PBValue = lv_label_create(ui_Probability);
-  lv_label_set_text(ui_PBValue, "");
-  lv_obj_set_width(ui_PBValue, LV_SIZE_CONTENT);
-  lv_obj_set_height(ui_PBValue, LV_SIZE_CONTENT);
-  lv_obj_set_x(ui_PBValue, 90);
-  lv_obj_set_y(ui_PBValue, 0);
-
-  // Botão para limpar o canvas
-  ui_Clean = lv_button_create(ui_Main);
-  lv_obj_add_event_cb(ui_Clean, clear_event_cb, LV_EVENT_ALL, NULL);
-  lv_obj_set_width(ui_Clean, 40);
-  lv_obj_set_height(ui_Clean, 32);
-  lv_obj_set_x(ui_Clean, 160);
-  lv_obj_set_y(ui_Clean, 115);
-  lv_obj_add_flag(ui_Clean, LV_OBJ_FLAG_SCROLL_ON_FOCUS);
-  lv_obj_remove_flag(ui_Clean, LV_OBJ_FLAG_SCROLLABLE);
-  lv_obj_set_style_bg_image_src(ui_Clean, &clean_icon, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-  // Botão para teste de inferência
-  ui_Test = lv_button_create(ui_Main);
-  lv_obj_add_event_cb(ui_Test, test_event_cb, LV_EVENT_ALL, NULL);
-  lv_obj_set_width(ui_Test, 100);
-  lv_obj_set_height(ui_Test, 32);
-  lv_obj_set_x(ui_Test, 210);
-  lv_obj_set_y(ui_Test, 115);
-  lv_obj_add_flag(ui_Test, LV_OBJ_FLAG_SCROLL_ON_FOCUS);
-  lv_obj_remove_flag(ui_Test, LV_OBJ_FLAG_SCROLLABLE);
-
-  ui_TestLabel = lv_label_create(ui_Test);
-  lv_obj_set_width(ui_TestLabel, LV_SIZE_CONTENT);
-  lv_obj_set_height(ui_TestLabel, LV_SIZE_CONTENT);
-  lv_obj_set_align(ui_TestLabel, LV_ALIGN_CENTER);
-  lv_label_set_text(ui_TestLabel, "Test");
-  lv_obj_set_style_text_color(ui_TestLabel, lv_color_hex(0xFFFFFF), LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_text_opa(ui_TestLabel, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_text_align(ui_TestLabel, LV_TEXT_ALIGN_AUTO, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_text_decor(ui_TestLabel, LV_TEXT_DECOR_NONE, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_text_font(ui_TestLabel, &lv_font_montserrat_16, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-  // Grafico de probabilidades
-  ui_ClassProbabilities = lv_chart_create(ui_Main);
-  lv_obj_set_width(ui_ClassProbabilities, 300);
-  lv_obj_set_height(ui_ClassProbabilities, 57);
-  lv_obj_set_x(ui_ClassProbabilities, 10);
-  lv_obj_set_y(ui_ClassProbabilities, 160);
-  lv_obj_add_flag(ui_ClassProbabilities, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
-  lv_obj_remove_flag(ui_ClassProbabilities, LV_OBJ_FLAG_SCROLLABLE);
-  lv_obj_add_flag(ui_ClassProbabilities, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
-  lv_chart_set_type(ui_ClassProbabilities, LV_CHART_TYPE_BAR);
-  lv_chart_set_range(ui_ClassProbabilities, LV_CHART_AXIS_PRIMARY_Y, 0, 0);
-  lv_chart_set_div_line_count(ui_ClassProbabilities, 5, 5);
-  lv_obj_set_style_radius(ui_ClassProbabilities, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_border_color(ui_ClassProbabilities, lv_color_hex(0x808080), LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_border_opa(ui_ClassProbabilities, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_border_width(ui_ClassProbabilities, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-  ui_ClassProbabilities_Xaxis = lv_scale_create(ui_ClassProbabilities);
-  lv_scale_set_mode(ui_ClassProbabilities_Xaxis, LV_SCALE_MODE_HORIZONTAL_BOTTOM);
-  lv_obj_set_size(ui_ClassProbabilities_Xaxis, lv_pct(100), 50);
-  lv_obj_set_align(ui_ClassProbabilities_Xaxis, LV_ALIGN_BOTTOM_MID);
-  lv_obj_set_y(ui_ClassProbabilities_Xaxis, 50 + lv_obj_get_style_pad_bottom(ui_ClassProbabilities, LV_PART_MAIN) + lv_obj_get_style_border_width(ui_ClassProbabilities, LV_PART_MAIN));
-  lv_obj_set_style_line_width(ui_ClassProbabilities_Xaxis, 0, LV_PART_MAIN);
-  lv_obj_set_style_line_width(ui_ClassProbabilities_Xaxis, 1, LV_PART_ITEMS);
-  lv_obj_set_style_line_width(ui_ClassProbabilities_Xaxis, 1, LV_PART_INDICATOR);
-  lv_obj_set_style_length(ui_ClassProbabilities_Xaxis, 5, LV_PART_ITEMS);
-  lv_obj_set_style_length(ui_ClassProbabilities_Xaxis, 2, LV_PART_INDICATOR);
-  lv_scale_set_range(ui_ClassProbabilities_Xaxis, 0, 10 > 0 ? 10 - 1 : 0);
-  lv_scale_set_total_tick_count(ui_ClassProbabilities_Xaxis, (10 > 0 ? 10 - 1 : 0) * 1 + 1);
-  lv_scale_set_major_tick_every(ui_ClassProbabilities_Xaxis, 1 >= 1 ? 1 : 1);
-  ui_ClassProbabilities_Yaxis1 = lv_scale_create(ui_ClassProbabilities);
-  lv_scale_set_mode(ui_ClassProbabilities_Yaxis1, LV_SCALE_MODE_VERTICAL_LEFT);
-  lv_obj_set_size(ui_ClassProbabilities_Yaxis1, 50, lv_pct(100));
-  lv_obj_set_align(ui_ClassProbabilities_Yaxis1, LV_ALIGN_LEFT_MID);
-  lv_obj_set_x(
-      ui_ClassProbabilities_Yaxis1, -50 - lv_obj_get_style_pad_left(ui_ClassProbabilities, LV_PART_MAIN) - lv_obj_get_style_border_width(ui_ClassProbabilities, LV_PART_MAIN) + 2);
-  lv_obj_set_style_line_width(ui_ClassProbabilities_Yaxis1, 0, LV_PART_MAIN);
-  lv_obj_set_style_line_width(ui_ClassProbabilities_Yaxis1, 1, LV_PART_ITEMS);
-  lv_obj_set_style_line_width(ui_ClassProbabilities_Yaxis1, 1, LV_PART_INDICATOR);
-  lv_obj_set_style_length(ui_ClassProbabilities_Yaxis1, 0, LV_PART_ITEMS);
-  lv_obj_set_style_length(ui_ClassProbabilities_Yaxis1, 0, LV_PART_INDICATOR);
-  lv_scale_set_range(ui_ClassProbabilities_Yaxis1, 0, 0);
-  lv_scale_set_total_tick_count(ui_ClassProbabilities_Yaxis1, (0 > 0 ? 0 - 1 : 0) * 0 + 1);
-  lv_scale_set_major_tick_every(ui_ClassProbabilities_Yaxis1, 0 >= 1 ? 0 : 1);
-  lv_scale_set_label_show(ui_ClassProbabilities_Yaxis1, false);
-  ui_ClassProbabilities_Yaxis2 = lv_scale_create(ui_ClassProbabilities);
-  lv_scale_set_mode(ui_ClassProbabilities_Yaxis2, LV_SCALE_MODE_VERTICAL_RIGHT);
-  lv_obj_set_size(ui_ClassProbabilities_Yaxis2, 25, lv_pct(100));
-  lv_obj_set_align(ui_ClassProbabilities_Yaxis2, LV_ALIGN_RIGHT_MID);
-  lv_obj_set_x(ui_ClassProbabilities_Yaxis2, 25 + lv_obj_get_style_pad_right(ui_ClassProbabilities, LV_PART_MAIN) + lv_obj_get_style_border_width(ui_ClassProbabilities, LV_PART_MAIN) + 1);
-  lv_obj_set_style_line_width(ui_ClassProbabilities_Yaxis2, 0, LV_PART_MAIN);
-  lv_obj_set_style_line_width(ui_ClassProbabilities_Yaxis2, 1, LV_PART_ITEMS);
-  lv_obj_set_style_line_width(ui_ClassProbabilities_Yaxis2, 1, LV_PART_INDICATOR);
-  lv_obj_set_style_length(ui_ClassProbabilities_Yaxis2, 0, LV_PART_ITEMS);
-  lv_obj_set_style_length(ui_ClassProbabilities_Yaxis2, 0, LV_PART_INDICATOR);
-  lv_scale_set_total_tick_count(ui_ClassProbabilities_Yaxis2, (0 > 0 ? 0 - 1 : 0) * 0 + 1);
-  lv_scale_set_major_tick_every(ui_ClassProbabilities_Yaxis2, 0 >= 1 ? 0 : 1);
-  lv_scale_set_label_show(ui_ClassProbabilities_Yaxis2, false);
-  lv_chart_series_t *ui_ClassProbabilities_series_1 = lv_chart_add_series(ui_ClassProbabilities, lv_color_hex(0x56AAFF), LV_CHART_AXIS_SECONDARY_Y);
-  lv_chart_set_ext_y_array(ui_ClassProbabilities, ui_ClassProbabilities_series_1, ui_ClassProbabilities_series);
-
-  lv_obj_set_style_text_color(ui_ClassProbabilities_Xaxis, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_text_opa(ui_ClassProbabilities_Xaxis, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_text_color(ui_ClassProbabilities_Yaxis1, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_text_opa(ui_ClassProbabilities_Yaxis1, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_text_color(ui_ClassProbabilities_Yaxis2, lv_color_hex(0x000000), LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_text_opa(ui_ClassProbabilities_Yaxis2, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_text_font(ui_ClassProbabilities_Xaxis, &lv_font_montserrat_10, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_text_font(ui_ClassProbabilities_Yaxis1, &lv_font_montserrat_10, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_text_font(ui_ClassProbabilities_Yaxis2, &lv_font_montserrat_10, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_outline_pad(ui_ClassProbabilities, LV_MAX3(50, 50, 25), LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_outline_width(ui_ClassProbabilities, -1, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-  Serial.println("Tela principal criada.");
+  Serial.println("Main screen created.");
 }
 
 static void draw_line_on_canvas(lv_obj_t *cv, int x0, int y0, int x1, int y1, uint8_t radius, uint8_t gray)
