@@ -12,6 +12,10 @@ lv_obj_t *ui_Main;
 lv_obj_t *ui_DrawBox;
 lv_obj_t *ui_Clean;
 lv_obj_t *ui_Classify;
+lv_obj_t *ui_Panel;
+lv_obj_t *ui_DigitLabel;
+lv_obj_t *ui_ConfLabel;
+lv_obj_t *ui_ProbLabel;
 
 
 void ui_init()
@@ -105,6 +109,53 @@ void main_screean_create()
   lv_obj_set_align(classify_label, LV_ALIGN_CENTER);
   lv_obj_set_style_text_color(classify_label, lv_color_white(), LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_font(classify_label, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+  // Prediction panel
+  ui_Panel = lv_obj_create(ui_Main);
+  lv_obj_set_width(ui_Panel, 122);
+  lv_obj_set_height(ui_Panel, 220);
+  lv_obj_set_x(ui_Panel, 188);
+  lv_obj_set_y(ui_Panel, 10);
+  lv_obj_remove_flag(ui_Panel, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_style_bg_color(ui_Panel, lv_color_white(), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_border_color(ui_Panel, lv_color_hex(0xE0E0E0), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_border_opa(ui_Panel, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_border_width(ui_Panel, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_radius(ui_Panel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_pad_all(ui_Panel, 8, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+  // Digit
+  ui_DigitLabel = lv_label_create(ui_Panel);
+  lv_label_set_text(ui_DigitLabel, "-");
+  lv_obj_set_width(ui_DigitLabel, LV_SIZE_CONTENT);
+  lv_obj_set_height(ui_DigitLabel, LV_SIZE_CONTENT);
+  lv_obj_set_align(ui_DigitLabel, LV_ALIGN_CENTER);
+  lv_obj_set_x(ui_DigitLabel, 0);
+  lv_obj_set_y(ui_DigitLabel, 0);
+  lv_obj_set_style_text_color(ui_DigitLabel, lv_color_hex(0x212121), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_text_font(ui_DigitLabel, &lv_font_montserrat_44, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+  // Confidence title
+  ui_ConfLabel = lv_label_create(ui_Panel);
+  lv_label_set_text(ui_ConfLabel, "Confidence");
+  lv_obj_set_width(ui_ConfLabel, LV_SIZE_CONTENT);
+  lv_obj_set_height(ui_ConfLabel, LV_SIZE_CONTENT);
+  lv_obj_set_align(ui_ConfLabel, LV_ALIGN_CENTER);
+  lv_obj_set_x(ui_ConfLabel, 0);
+  lv_obj_set_y(ui_ConfLabel, 54);
+  lv_obj_set_style_text_color(ui_ConfLabel, lv_color_hex(0x616161), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_text_font(ui_ConfLabel, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+  // Probability value
+  ui_ProbLabel = lv_label_create(ui_Panel);
+  lv_label_set_text(ui_ProbLabel, "--");
+  lv_obj_set_width(ui_ProbLabel, LV_SIZE_CONTENT);
+  lv_obj_set_height(ui_ProbLabel, LV_SIZE_CONTENT);
+  lv_obj_set_align(ui_ProbLabel, LV_ALIGN_CENTER);
+  lv_obj_set_x(ui_ProbLabel, 0);
+  lv_obj_set_y(ui_ProbLabel, 68);
+  lv_obj_set_style_text_color(ui_ProbLabel, lv_color_hex(0x212121), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_text_font(ui_ProbLabel, &lv_font_montserrat_22, LV_PART_MAIN | LV_STATE_DEFAULT);
 
   Serial.println("Main screen created.");
 }

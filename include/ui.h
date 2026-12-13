@@ -14,6 +14,10 @@ extern lv_obj_t *ui_Main;
 extern lv_obj_t *ui_DrawBox;
 extern lv_obj_t *ui_Clean;
 extern lv_obj_t *ui_Classify;
+extern lv_obj_t *ui_Panel;
+extern lv_obj_t *ui_DigitLabel;
+extern lv_obj_t *ui_ConfLabel;
+extern lv_obj_t *ui_ProbLabel;
 
 LV_IMG_DECLARE(CLEAN_ICON);
 
