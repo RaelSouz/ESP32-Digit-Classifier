@@ -9,20 +9,10 @@ lv_color_t draw_buf[DRAW_BUF_SIZE];
 uint8_t *canv_buf;
 
 lv_obj_t *ui_Main;
-lv_obj_t *ui_ClassProbabilities;
-lv_obj_t *ui_ClassProbabilities_Xaxis;
-lv_obj_t *ui_ClassProbabilities_Yaxis1;
-lv_obj_t *ui_ClassProbabilities_Yaxis2;
 lv_obj_t *ui_DrawBox;
-lv_obj_t *ui_Prediction;
-lv_obj_t *ui_PDValue;
-lv_obj_t *ui_Probability;
-lv_obj_t *ui_PBValue;
 lv_obj_t *ui_Clean;
-lv_obj_t *ui_Test;
-lv_obj_t *ui_TestLabel;
+lv_obj_t *ui_Classify;
 
-lv_coord_t ui_ClassProbabilities_series[LABEL_SIZE] = {0};
 
 void ui_init()
 {
@@ -59,7 +49,7 @@ void main_screean_create()
   lv_obj_remove_flag(ui_Main, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_set_style_bg_color(ui_Main, lv_color_hex(0xF5F5F5), LV_PART_MAIN | LV_STATE_DEFAULT);
 
-  // Canvas para desenho
+  // Canvas for drawing
   ui_DrawBox = lv_canvas_create(ui_Main);
 
   canv_buf = (uint8_t *)malloc(CANVAS_WIDTH * CANVAS_HEIGHT * sizeof(uint8_t));
@@ -85,10 +75,41 @@ void main_screean_create()
   lv_obj_set_style_border_opa(ui_DrawBox, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_border_width(ui_DrawBox, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
 
+  // Clear button
+  ui_Clean = lv_button_create(ui_Main);
+  lv_obj_add_event_cb(ui_Clean, clean_event_cb, LV_EVENT_ALL, NULL);
+  lv_obj_set_width(ui_Clean, 48);
+  lv_obj_set_height(ui_Clean, 40);
+  lv_obj_set_x(ui_Clean, 10);
+  lv_obj_set_y(ui_Clean, 190);
+  lv_obj_remove_flag(ui_Clean, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_style_bg_color(ui_Clean, lv_color_hex(0x2196F3), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_radius(ui_Clean, 12, LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_bg_image_src(ui_Clean, &clean_icon, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+  // Classify button
+  ui_Classify = lv_button_create(ui_Main);
+  lv_obj_add_event_cb(ui_Classify, classify_event_cb, LV_EVENT_ALL, NULL);
+  lv_obj_set_width(ui_Classify, 112);
+  lv_obj_set_height(ui_Classify, 40);
+  lv_obj_set_x(ui_Classify, 66);
+  lv_obj_set_y(ui_Classify, 190);
+  lv_obj_remove_flag(ui_Classify, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_style_bg_color(ui_Classify, lv_color_hex(0x2196F3), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_radius(ui_Classify, 12, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+  lv_obj_t *classify_label = lv_label_create(ui_Classify);
+  lv_label_set_text(classify_label, "Classify");
+  lv_obj_set_width(classify_label, LV_SIZE_CONTENT);
+  lv_obj_set_height(classify_label, LV_SIZE_CONTENT);
+  lv_obj_set_align(classify_label, LV_ALIGN_CENTER);
+  lv_obj_set_style_text_color(classify_label, lv_color_white(), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_text_font(classify_label, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
+
   Serial.println("Main screen created.");
 }
 
-static void draw_line_on_canvas(lv_obj_t *cv, int x0, int y0, int x1, int y1, uint8_t radius, uint8_t gray)
+void draw_line_on_canvas(lv_obj_t *cv, int x0, int y0, int x1, int y1, uint8_t radius, uint8_t gray)
 {
     int dx = abs(x1 - x0);
     int dy = -abs(y1 - y0);
@@ -160,35 +181,21 @@ void canvas_event_cb(lv_event_t *e)
     }
 }
 
-void clear_event_cb(lv_event_t *e)
+void clean_event_cb(lv_event_t *e)
 {
   if (lv_event_get_code(e) == LV_EVENT_CLICKED)
   {
     lv_canvas_fill_bg(ui_DrawBox, lv_color_white(), LV_OPA_100);
-
-    lv_label_set_text(ui_PDValue, "");
-    lv_label_set_text(ui_PBValue, "");
-
-    for (int i = 0; i < LABEL_SIZE; i++)
-      ui_ClassProbabilities_series[i] = 0;
-    lv_obj_invalidate(ui_ClassProbabilities);
   }
 }
 
-void test_event_cb(lv_event_t *e)
+void classify_event_cb(lv_event_t *e)
 {
   if (lv_event_get_code(e) == LV_EVENT_CLICKED)
   {
     String pd, pb;
     int8 pvec[LABEL_SIZE];
     inference(canv_buf, pd, pb, pvec);
-
-    lv_label_set_text(ui_PDValue, pd.c_str());
-    lv_label_set_text(ui_PBValue, pb.c_str());
-
-    for (int i = 0; i < LABEL_SIZE; i++)
-      ui_ClassProbabilities_series[i] = pvec[i];
-    lv_obj_invalidate(ui_ClassProbabilities);
   }
 }
 
@@ -238,7 +245,7 @@ void draw_brush(lv_obj_t *cv, int x0, int y0, uint8_t radius, uint8_t gray)
 
       uint8_t opa = (uint8_t)(factor * 255);
 
-      // Escrita no buffer L8
+      // Write to buffer L8
       uint8_t *buf = (uint8_t *)lv_canvas_get_buf(cv);
       uint8_t current = buf[y * CANVAS_WIDTH + x];
       // Blend: new = current * (1-opa/255) + gray * (opa/255)
