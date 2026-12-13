@@ -23,10 +23,10 @@ void downscale_canvas_to_input(void *buf)
             int xe = (x + 1) * xscale;
             int ys = y * yscale;
             int ye = (y + 1) * yscale;
-            if (xe >= CANVAS_WIDTH)
-                xe = CANVAS_WIDTH - 1;
-            if (ye >= CANVAS_HEIGHT)
-                ye = CANVAS_HEIGHT - 1;
+            if (xe > CANVAS_WIDTH)
+                xe = CANVAS_WIDTH;
+            if (ye > CANVAS_HEIGHT)
+                ye = CANVAS_HEIGHT;
 
             float max_val = 0.0f;
             for (int j = ys; j < ye; j++)
