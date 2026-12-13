@@ -303,7 +303,8 @@ void classify_event_cb(lv_event_t *e)
   {
     String pd, pb;
     int8 pvec[LABEL_SIZE];
-    inference(canv_buf, pd, pb, pvec);
+    int ms = inference(canv_buf, pd, pb, pvec);
+    (void)ms; 
   }
 }
 
