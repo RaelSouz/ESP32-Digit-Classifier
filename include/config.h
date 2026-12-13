@@ -8,8 +8,8 @@
 #define LABEL_SIZE      10
 
 #define DRAW_BUF_SIZE   (SCREEN_WIDTH * SCREEN_HEIGHT / 10)
-#define CANVAS_WIDTH    140
-#define CANVAS_HEIGHT   140
+#define CANVAS_WIDTH    168
+#define CANVAS_HEIGHT   168
 #define MNIST_LEN       (MNIST_SIZE * MNIST_SIZE)
 
 #define XPT2046_IRQ     36

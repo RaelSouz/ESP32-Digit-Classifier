@@ -59,6 +59,32 @@ void main_screean_create()
   lv_obj_remove_flag(ui_Main, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_set_style_bg_color(ui_Main, lv_color_hex(0xF5F5F5), LV_PART_MAIN | LV_STATE_DEFAULT);
 
+  // Canvas para desenho
+  ui_DrawBox = lv_canvas_create(ui_Main);
+
+  canv_buf = (uint8_t *)malloc(CANVAS_WIDTH * CANVAS_HEIGHT * sizeof(uint8_t));
+  if (!canv_buf)
+  {
+    Serial.println("Failed to allocate canvas!");
+  }
+  else
+  {
+    lv_canvas_set_buffer(ui_DrawBox, canv_buf, CANVAS_WIDTH, CANVAS_HEIGHT, LV_COLOR_FORMAT_L8);
+  }
+
+  lv_obj_add_event_cb(ui_DrawBox, canvas_event_cb, LV_EVENT_ALL, NULL);
+  lv_canvas_fill_bg(ui_DrawBox, lv_color_white(), LV_OPA_100);
+  lv_obj_add_flag(ui_DrawBox, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_set_width(ui_DrawBox, CANVAS_WIDTH);
+  lv_obj_set_height(ui_DrawBox, CANVAS_HEIGHT);
+  lv_obj_set_x(ui_DrawBox, 10);
+  lv_obj_set_y(ui_DrawBox, 10);
+  lv_obj_remove_flag(ui_DrawBox, LV_OBJ_FLAG_SCROLLABLE);
+  lv_obj_set_style_radius(ui_DrawBox, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_border_color(ui_DrawBox, lv_color_hex(0xBDBDBD), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_border_opa(ui_DrawBox, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_border_width(ui_DrawBox, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
+
   Serial.println("Main screen created.");
 }
 
