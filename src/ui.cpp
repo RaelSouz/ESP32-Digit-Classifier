@@ -141,14 +141,14 @@ void main_screean_create()
   lv_obj_set_style_text_color(ui_DigitLabel, lv_color_hex(0x212121), LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_font(ui_DigitLabel, &lv_font_montserrat_44, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-  // Confidence title: y=54, 12px, center, #616161
+  // Confidence title: y=50, 12px, center, #616161
   ui_ConfLabel = lv_label_create(ui_Panel);
   lv_label_set_text(ui_ConfLabel, "Confidence");
   lv_obj_set_width(ui_ConfLabel, LV_SIZE_CONTENT);
   lv_obj_set_height(ui_ConfLabel, LV_SIZE_CONTENT);
   lv_obj_set_align(ui_ConfLabel, LV_ALIGN_TOP_MID);
   lv_obj_set_x(ui_ConfLabel, 0);
-  lv_obj_set_y(ui_ConfLabel, 54);
+  lv_obj_set_y(ui_ConfLabel, 50);
   lv_obj_set_style_text_color(ui_ConfLabel, lv_color_hex(0x616161), LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_font(ui_ConfLabel, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -218,27 +218,28 @@ void main_screean_create()
     lv_obj_set_style_text_font(ui_Top3Pct[i], &lv_font_montserrat_16, LV_PART_MAIN | LV_STATE_DEFAULT);
   }
 
-  // Inference title: y=168, 12px, center, #616161
+  // Inference title: y=168, 12px, left aligned, #616161
   ui_InferenceLabel = lv_label_create(ui_Panel);
   lv_label_set_text(ui_InferenceLabel, "Inference");
   lv_obj_set_width(ui_InferenceLabel, LV_SIZE_CONTENT);
   lv_obj_set_height(ui_InferenceLabel, LV_SIZE_CONTENT);
-  lv_obj_set_align(ui_InferenceLabel, LV_ALIGN_TOP_MID);
-  lv_obj_set_x(ui_InferenceLabel, 0);
+  lv_obj_set_align(ui_InferenceLabel, LV_ALIGN_TOP_LEFT);
+  lv_obj_set_x(ui_InferenceLabel, 8);
   lv_obj_set_y(ui_InferenceLabel, 168);
   lv_obj_set_style_text_color(ui_InferenceLabel, lv_color_hex(0x616161), LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_font(ui_InferenceLabel, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-  // Time dot: 7px circle, y=182, #BDBDBD (empty state)
+  // Time dot: 7px circle, y=187, alinha com o label de ms
   ui_TimeDot = lv_obj_create(ui_Panel);
   lv_obj_set_width(ui_TimeDot, 7);
   lv_obj_set_height(ui_TimeDot, 7);
   lv_obj_set_align(ui_TimeDot, LV_ALIGN_TOP_LEFT);
   lv_obj_set_x(ui_TimeDot, 8);
-  lv_obj_set_y(ui_TimeDot, 182);
+  lv_obj_set_y(ui_TimeDot, 189);
   lv_obj_set_style_radius(ui_TimeDot, 7, LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_bg_color(ui_TimeDot, lv_color_hex(0xBDBDBD), LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_bg_opa(ui_TimeDot, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_bg_opa(ui_TimeDot, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_border_width(ui_TimeDot, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
   // Time label: "-- ms", 18px, y=182, #9E9E9E (empty state)
   ui_TimeLabel = lv_label_create(ui_Panel);
@@ -268,13 +269,12 @@ void main_screean_create()
   lv_label_set_text(ui_ProbLabel, "--");
   lv_obj_set_style_text_color(ui_ProbLabel, lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
 
+  // Empty state: hide Top 3 until first classification
   for (int i = 0; i < 3; i++)
   {
-    lv_label_set_text(ui_Top3Digit[i], "-");
-    lv_obj_set_style_text_color(ui_Top3Digit[i], lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_label_set_text(ui_Top3Pct[i], "--");
-    lv_obj_set_style_text_color(ui_Top3Pct[i], lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_bar_set_value(ui_Top3Bar[i], 0, LV_ANIM_OFF);
+    lv_obj_add_flag(ui_Top3Digit[i], LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(ui_Top3Bar[i], LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(ui_Top3Pct[i], LV_OBJ_FLAG_HIDDEN);
   }
 
   // Classify disabled, 35% opacity
@@ -343,7 +343,6 @@ void canvas_event_cb(lv_event_t *e)
             lv_obj_clear_state(ui_Classify, LV_STATE_DISABLED);
             lv_obj_set_style_bg_opa(ui_Classify, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_obj_add_flag(ui_CanvasHint, LV_OBJ_FLAG_HIDDEN);
-            lv_obj_invalidate(ui_DrawBox);
         }
     }
     else if (code == LV_EVENT_PRESSING) {
@@ -374,18 +373,19 @@ void clean_event_cb(lv_event_t *e)
     lv_label_set_text(ui_ProbLabel, "--");
     lv_obj_set_style_text_color(ui_ProbLabel, lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
 
+    // Hide Top 3 on clear
     for (int i = 0; i < 3; i++)
     {
-      lv_label_set_text(ui_Top3Digit[i], "-");
-      lv_obj_set_style_text_color(ui_Top3Digit[i], lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
-      lv_label_set_text(ui_Top3Pct[i], "--");
-      lv_obj_set_style_text_color(ui_Top3Pct[i], lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
-      lv_bar_set_value(ui_Top3Bar[i], 0, LV_ANIM_OFF);
+      lv_obj_add_flag(ui_Top3Digit[i], LV_OBJ_FLAG_HIDDEN);
+      lv_obj_add_flag(ui_Top3Bar[i], LV_OBJ_FLAG_HIDDEN);
+      lv_obj_add_flag(ui_Top3Pct[i], LV_OBJ_FLAG_HIDDEN);
     }
 
     lv_label_set_text(ui_TimeLabel, "-- ms");
     lv_obj_set_style_text_color(ui_TimeLabel, lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_color(ui_TimeDot, lv_color_hex(0xBDBDBD), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_TimeDot, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(ui_TimeDot, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_obj_add_state(ui_Classify, LV_STATE_DISABLED);
     lv_obj_set_style_bg_opa(ui_Classify, 89, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -472,12 +472,22 @@ void classify_event_cb(lv_event_t *e)
       }
     }
 
+    // Show Top 3 after classification
+    for (int i = 0; i < 3; i++)
+    {
+      lv_obj_clear_flag(ui_Top3Digit[i], LV_OBJ_FLAG_HIDDEN);
+      lv_obj_clear_flag(ui_Top3Bar[i], LV_OBJ_FLAG_HIDDEN);
+      lv_obj_clear_flag(ui_Top3Pct[i], LV_OBJ_FLAG_HIDDEN);
+    }
+
     // Inference time
     char time_str[16];
     snprintf(time_str, sizeof(time_str), "%d ms", ms);
     lv_label_set_text(ui_TimeLabel, time_str);
     lv_obj_set_style_text_color(ui_TimeLabel, lv_color_hex(0x212121), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_color(ui_TimeDot, lv_color_hex(0x2196F3), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_TimeDot, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_border_width(ui_TimeDot, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     // Enable Classify button
     lv_obj_clear_state(ui_Classify, LV_STATE_DISABLED);
