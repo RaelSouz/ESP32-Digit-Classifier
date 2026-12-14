@@ -24,6 +24,18 @@ lv_obj_t *ui_TimeDot;
 lv_obj_t *ui_TimeLabel;
 lv_obj_t *ui_CanvasHint;
 
+// Top 3 bars inside panel
+const lv_color_t bar_colors[3] = {
+  lv_color_hex(ui_theme::BAR[0]),
+  lv_color_hex(ui_theme::BAR[1]),
+  lv_color_hex(ui_theme::BAR[2])
+};
+const lv_color_t bar_text_colors[3] = {
+  lv_color_hex(ui_theme::TOP3_TEXT[0]),
+  lv_color_hex(ui_theme::TOP3_TEXT[1]),
+  lv_color_hex(ui_theme::TOP3_TEXT[2])
+};
+
 void ui_init()
 {
   lv_init();
@@ -57,7 +69,7 @@ void main_screean_create()
   // Main screen
   ui_Main = lv_obj_create(NULL);
   lv_obj_remove_flag(ui_Main, LV_OBJ_FLAG_SCROLLABLE);
-  lv_obj_set_style_bg_color(ui_Main, lv_color_hex(0xF5F5F5), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_bg_color(ui_Main, lv_color_hex(ui_theme::BG), LV_PART_MAIN | LV_STATE_DEFAULT);
 
   // Canvas for drawing
   ui_DrawBox = lv_canvas_create(ui_Main);
@@ -73,58 +85,58 @@ void main_screean_create()
   }
 
   lv_obj_add_event_cb(ui_DrawBox, canvas_event_cb, LV_EVENT_ALL, NULL);
-  lv_canvas_fill_bg(ui_DrawBox, lv_color_white(), LV_OPA_100);
+  lv_canvas_fill_bg(ui_DrawBox, lv_color_hex(ui_theme::SURFACE), LV_OPA_100);
   lv_obj_add_flag(ui_DrawBox, LV_OBJ_FLAG_CLICKABLE);
   lv_obj_set_width(ui_DrawBox, CANVAS_WIDTH);
   lv_obj_set_height(ui_DrawBox, CANVAS_HEIGHT);
-  lv_obj_set_x(ui_DrawBox, 10);
-  lv_obj_set_y(ui_DrawBox, 10);
+  lv_obj_set_x(ui_DrawBox, ui_theme::CANVAS_X);
+  lv_obj_set_y(ui_DrawBox, ui_theme::CANVAS_Y);
   lv_obj_remove_flag(ui_DrawBox, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_set_style_radius(ui_DrawBox, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_border_color(ui_DrawBox, lv_color_hex(0xBDBDBD), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_border_color(ui_DrawBox, lv_color_hex(ui_theme::BORDER_CANVAS), LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_border_opa(ui_DrawBox, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_border_width(ui_DrawBox, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
 
   // Clear button
   ui_Clean = lv_button_create(ui_Main);
   lv_obj_add_event_cb(ui_Clean, clean_event_cb, LV_EVENT_ALL, NULL);
-  lv_obj_set_width(ui_Clean, 48);
-  lv_obj_set_height(ui_Clean, 40);
-  lv_obj_set_x(ui_Clean, 10);
-  lv_obj_set_y(ui_Clean, 190);
+  lv_obj_set_width(ui_Clean, ui_theme::CLEAN_W);
+  lv_obj_set_height(ui_Clean, ui_theme::CLEAN_H);
+  lv_obj_set_x(ui_Clean, ui_theme::CLEAN_X);
+  lv_obj_set_y(ui_Clean, ui_theme::CLEAN_Y);
   lv_obj_remove_flag(ui_Clean, LV_OBJ_FLAG_SCROLLABLE);
-  lv_obj_set_style_bg_color(ui_Clean, lv_color_hex(0x2196F3), LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_radius(ui_Clean, 12, LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_bg_color(ui_Clean, lv_color_hex(ui_theme::ACCENT), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_radius(ui_Clean, ui_theme::CLEAN_R, LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_bg_image_src(ui_Clean, &clean_icon, LV_PART_MAIN | LV_STATE_DEFAULT);
 
   // Classify button
   ui_Classify = lv_button_create(ui_Main);
   lv_obj_add_event_cb(ui_Classify, classify_event_cb, LV_EVENT_ALL, NULL);
-  lv_obj_set_width(ui_Classify, 112);
-  lv_obj_set_height(ui_Classify, 40);
-  lv_obj_set_x(ui_Classify, 66);
-  lv_obj_set_y(ui_Classify, 190);
+  lv_obj_set_width(ui_Classify, ui_theme::CLASSIFY_W);
+  lv_obj_set_height(ui_Classify, ui_theme::CLASSIFY_H);
+  lv_obj_set_x(ui_Classify, ui_theme::CLASSIFY_X);
+  lv_obj_set_y(ui_Classify, ui_theme::CLASSIFY_Y);
   lv_obj_remove_flag(ui_Classify, LV_OBJ_FLAG_SCROLLABLE);
-  lv_obj_set_style_bg_color(ui_Classify, lv_color_hex(0x2196F3), LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_radius(ui_Classify, 12, LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_bg_color(ui_Classify, lv_color_hex(ui_theme::ACCENT), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_radius(ui_Classify, ui_theme::CLASSIFY_R, LV_PART_MAIN | LV_STATE_DEFAULT);
 
   lv_obj_t *classify_label = lv_label_create(ui_Classify);
   lv_label_set_text(classify_label, "Classify");
   lv_obj_set_width(classify_label, LV_SIZE_CONTENT);
   lv_obj_set_height(classify_label, LV_SIZE_CONTENT);
   lv_obj_set_align(classify_label, LV_ALIGN_CENTER);
-  lv_obj_set_style_text_color(classify_label, lv_color_white(), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_text_color(classify_label, lv_color_hex(ui_theme::ON_ACCENT), LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_font(classify_label, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
 
   // Prediction panel
   ui_Panel = lv_obj_create(ui_Main);
-  lv_obj_set_width(ui_Panel, 122);
-  lv_obj_set_height(ui_Panel, 220);
-  lv_obj_set_x(ui_Panel, 188);
-  lv_obj_set_y(ui_Panel, 10);
+  lv_obj_set_width(ui_Panel, ui_theme::PANEL_W);
+  lv_obj_set_height(ui_Panel, ui_theme::PANEL_H);
+  lv_obj_set_x(ui_Panel, ui_theme::PANEL_X);
+  lv_obj_set_y(ui_Panel, ui_theme::PANEL_Y);
   lv_obj_remove_flag(ui_Panel, LV_OBJ_FLAG_SCROLLABLE);
-  lv_obj_set_style_bg_color(ui_Panel, lv_color_white(), LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_border_color(ui_Panel, lv_color_hex(0xE0E0E0), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_bg_color(ui_Panel, lv_color_hex(ui_theme::SURFACE), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_border_color(ui_Panel, lv_color_hex(ui_theme::BORDER), LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_border_opa(ui_Panel, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_border_width(ui_Panel, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_radius(ui_Panel, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -138,7 +150,7 @@ void main_screean_create()
   lv_obj_set_align(ui_DigitLabel, LV_ALIGN_TOP_MID);
   lv_obj_set_x(ui_DigitLabel, 0);
   lv_obj_set_y(ui_DigitLabel, 0);
-  lv_obj_set_style_text_color(ui_DigitLabel, lv_color_hex(0x212121), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_text_color(ui_DigitLabel, lv_color_hex(ui_theme::TEXT), LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_font(ui_DigitLabel, &lv_font_montserrat_44, LV_PART_MAIN | LV_STATE_DEFAULT);
 
   // Confidence title: y=50, 12px, center, #616161
@@ -149,7 +161,7 @@ void main_screean_create()
   lv_obj_set_align(ui_ConfLabel, LV_ALIGN_TOP_MID);
   lv_obj_set_x(ui_ConfLabel, 0);
   lv_obj_set_y(ui_ConfLabel, 50);
-  lv_obj_set_style_text_color(ui_ConfLabel, lv_color_hex(0x616161), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_text_color(ui_ConfLabel, lv_color_hex(ui_theme::TEXT_MUTED), LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_font(ui_ConfLabel, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
 
   // Probability value: y=68, 22px (16 available), center, #212121
@@ -160,29 +172,17 @@ void main_screean_create()
   lv_obj_set_align(ui_ProbLabel, LV_ALIGN_TOP_MID);
   lv_obj_set_x(ui_ProbLabel, 0);
   lv_obj_set_y(ui_ProbLabel, 68);
-  lv_obj_set_style_text_color(ui_ProbLabel, lv_color_hex(0x212121), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_text_color(ui_ProbLabel, lv_color_hex(ui_theme::TEXT), LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_font(ui_ProbLabel, &lv_font_montserrat_16, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-  // Top 3 bars inside panel
-  const lv_color_t bar_colors[3] = {
-    lv_color_hex(0x2196F3),
-    lv_color_hex(0x64B5F6),
-    lv_color_hex(0x90CAF9)
-  };
-  const lv_color_t bar_text_colors[3] = {
-    lv_color_hex(0x0D6EBD),
-    lv_color_hex(0x212121),
-    lv_color_hex(0x616161)
-  };
 
   for (int i = 0; i < 3; i++)
   {
-    int y = 98 + i * 22;   // 98, 120, 142
+    int y = ui_theme::TOP3_Y0 + i * ui_theme::TOP3_STEP;
 
     // Digit label: x=0, width 14, left aligned
     ui_Top3Digit[i] = lv_label_create(ui_Panel);
     lv_label_set_text(ui_Top3Digit[i], "-");
-    lv_obj_set_width(ui_Top3Digit[i], 14);
+    lv_obj_set_width(ui_Top3Digit[i], ui_theme::TOP3_DIGIT_W);
     lv_obj_set_height(ui_Top3Digit[i], LV_SIZE_CONTENT);
     lv_obj_set_align(ui_Top3Digit[i], LV_ALIGN_TOP_LEFT);
     lv_obj_set_x(ui_Top3Digit[i], 0);
@@ -190,31 +190,31 @@ void main_screean_create()
     lv_obj_set_style_text_color(ui_Top3Digit[i], bar_text_colors[i], LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_Top3Digit[i], &lv_font_montserrat_16, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    // Bar track: x=18, 44x10, radius 5, track #E8E8E8
+    // Bar track: x=18, 44x10, radius 5, track ui_theme::TEXT
     ui_Top3Bar[i] = lv_bar_create(ui_Panel);
-    lv_obj_set_width(ui_Top3Bar[i], 44);
-    lv_obj_set_height(ui_Top3Bar[i], 10);
+    lv_obj_set_width(ui_Top3Bar[i], ui_theme::TOP3_BAR_W);
+    lv_obj_set_height(ui_Top3Bar[i], ui_theme::TOP3_BAR_H);
     lv_obj_set_align(ui_Top3Bar[i], LV_ALIGN_TOP_LEFT);
-    lv_obj_set_x(ui_Top3Bar[i], 18);
+    lv_obj_set_x(ui_Top3Bar[i], ui_theme::TOP3_BAR_X);
     lv_obj_set_y(ui_Top3Bar[i], y + 1);
-    lv_obj_set_style_bg_color(ui_Top3Bar[i], lv_color_hex(0xE8E8E8), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_Top3Bar[i], 100, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_radius(ui_Top3Bar[i], 5, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_color(ui_Top3Bar[i], bar_colors[i], LV_PART_INDICATOR | LV_STATE_DEFAULT);
-    lv_obj_set_style_radius(ui_Top3Bar[i], 5, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_Top3Bar[i], lv_color_hex(ui_theme::TRACK), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_opa(ui_Top3Bar[i], LV_OPA_COVER, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(ui_Top3Bar[i], ui_theme::TOP3_BAR_R, LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_Top3Bar[i], lv_color_hex(ui_theme::BAR[i]), LV_PART_INDICATOR | LV_STATE_DEFAULT);
+    lv_obj_set_style_radius(ui_Top3Bar[i], ui_theme::TOP3_BAR_R, LV_PART_INDICATOR | LV_STATE_DEFAULT);
     lv_bar_set_range(ui_Top3Bar[i], 0, 100);
     lv_bar_set_value(ui_Top3Bar[i], 0, LV_ANIM_OFF);
 
     // Percentage: x=66, width 38, right aligned
     ui_Top3Pct[i] = lv_label_create(ui_Panel);
     lv_label_set_text(ui_Top3Pct[i], "--");
-    lv_obj_set_width(ui_Top3Pct[i], 38);
+    lv_obj_set_width(ui_Top3Pct[i], ui_theme::TOP3_PCT_W);
     lv_obj_set_height(ui_Top3Pct[i], LV_SIZE_CONTENT);
     lv_obj_set_align(ui_Top3Pct[i], LV_ALIGN_TOP_LEFT);
-    lv_obj_set_x(ui_Top3Pct[i], 66);
+    lv_obj_set_x(ui_Top3Pct[i], ui_theme::TOP3_PCT_X);
     lv_obj_set_y(ui_Top3Pct[i], y);
     lv_obj_set_style_text_align(ui_Top3Pct[i], LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_text_color(ui_Top3Pct[i], bar_text_colors[i], LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_Top3Pct[i], lv_color_hex(ui_theme::TOP3_TEXT[i]), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_Top3Pct[i], &lv_font_montserrat_16, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     // Empty state: hide Top 3 until first classification
@@ -231,10 +231,10 @@ void main_screean_create()
   lv_obj_set_align(ui_InferenceLabel, LV_ALIGN_TOP_LEFT);
   lv_obj_set_x(ui_InferenceLabel, 8);
   lv_obj_set_y(ui_InferenceLabel, 168);
-  lv_obj_set_style_text_color(ui_InferenceLabel, lv_color_hex(0x616161), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_text_color(ui_InferenceLabel, lv_color_hex(ui_theme::TEXT_MUTED), LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_font(ui_InferenceLabel, &lv_font_montserrat_12, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-  // Time dot: 7px circle, y=187, alinha com o label de ms
+  // Time dot: 7px circle, y=187, aligned with the 'ms' label
   ui_TimeDot = lv_obj_create(ui_Panel);
   lv_obj_set_width(ui_TimeDot, 7);
   lv_obj_set_height(ui_TimeDot, 7);
@@ -242,7 +242,7 @@ void main_screean_create()
   lv_obj_set_x(ui_TimeDot, 8);
   lv_obj_set_y(ui_TimeDot, 189);
   lv_obj_set_style_radius(ui_TimeDot, 7, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_bg_color(ui_TimeDot, lv_color_hex(0xBDBDBD), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_bg_color(ui_TimeDot, lv_color_hex(ui_theme::BORDER_CANVAS), LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_bg_opa(ui_TimeDot, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_border_width(ui_TimeDot, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -254,7 +254,7 @@ void main_screean_create()
   lv_obj_set_align(ui_TimeLabel, LV_ALIGN_TOP_LEFT);
   lv_obj_set_x(ui_TimeLabel, 18);
   lv_obj_set_y(ui_TimeLabel, 182);
-  lv_obj_set_style_text_color(ui_TimeLabel, lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_text_color(ui_TimeLabel, lv_color_hex(ui_theme::TEXT_EMPTY), LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_font(ui_TimeLabel, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
 
   // Empty canvas hint: "Draw a digit", 14px #6B6B6B, centered on canvas
@@ -263,20 +263,19 @@ void main_screean_create()
   lv_obj_set_width(ui_CanvasHint, LV_SIZE_CONTENT);
   lv_obj_set_height(ui_CanvasHint, LV_SIZE_CONTENT);
   lv_obj_set_align(ui_CanvasHint, LV_ALIGN_CENTER);
-  lv_obj_set_style_text_color(ui_CanvasHint, lv_color_hex(0x6B6B6B), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_text_color(ui_CanvasHint, lv_color_hex(ui_theme::TEXT_HINT), LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_text_font(ui_CanvasHint, &lv_font_montserrat_14, LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_clear_flag(ui_CanvasHint, LV_OBJ_FLAG_CLICKABLE);
 
   // Empty state
   lv_label_set_text(ui_DigitLabel, "-");
-  lv_obj_set_style_text_color(ui_DigitLabel, lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_text_color(ui_DigitLabel, lv_color_hex(ui_theme::TEXT_EMPTY), LV_PART_MAIN | LV_STATE_DEFAULT);
 
   lv_label_set_text(ui_ProbLabel, "--");
-  lv_obj_set_style_text_color(ui_ProbLabel, lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_text_color(ui_ProbLabel, lv_color_hex(ui_theme::TEXT_EMPTY), LV_PART_MAIN | LV_STATE_DEFAULT);
 
   // Classify disabled, 35% opacity
   lv_obj_add_state(ui_Classify, LV_STATE_DISABLED);
-  lv_obj_set_style_bg_opa(ui_Classify, 89, LV_PART_MAIN | LV_STATE_DEFAULT);
 
   Serial.println("Main screen created.");
 }
@@ -294,18 +293,17 @@ void canvas_event_cb(lv_event_t *e)
             prev_x = p.x;
             prev_y = p.y;
             has_prev = true;
-            draw_brush(ui_DrawBox, p.x, p.y, 4, 100);
+            draw_brush(ui_DrawBox, p.x, p.y, ui_theme::BRUSH_RADIUS, 100);
 
             // Re-enable Classify and hide hint when user starts drawing
             lv_obj_clear_state(ui_Classify, LV_STATE_DISABLED);
-            lv_obj_set_style_bg_opa(ui_Classify, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
             lv_obj_add_flag(ui_CanvasHint, LV_OBJ_FLAG_HIDDEN);
         }
     }
     else if (code == LV_EVENT_PRESSING) {
         if (get_point_on_obj(ui_DrawBox, &p)) {
             if (has_prev) {
-                draw_line_on_canvas(ui_DrawBox, prev_x, prev_y, p.x, p.y, 4, 100);
+                draw_line_on_canvas(ui_DrawBox, prev_x, prev_y, p.x, p.y, ui_theme::BRUSH_RADIUS, 100);
             }
             prev_x = p.x;
             prev_y = p.y;
@@ -322,13 +320,13 @@ void clean_event_cb(lv_event_t *e)
 {
   if (lv_event_get_code(e) == LV_EVENT_CLICKED)
   {
-    lv_canvas_fill_bg(ui_DrawBox, lv_color_white(), LV_OPA_100);
+    lv_canvas_fill_bg(ui_DrawBox, lv_color_hex(ui_theme::SURFACE), LV_OPA_100);
 
     lv_label_set_text(ui_DigitLabel, "-");
-    lv_obj_set_style_text_color(ui_DigitLabel, lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_DigitLabel, lv_color_hex(ui_theme::TEXT_EMPTY), LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_label_set_text(ui_ProbLabel, "--");
-    lv_obj_set_style_text_color(ui_ProbLabel, lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_ProbLabel, lv_color_hex(ui_theme::TEXT_EMPTY), LV_PART_MAIN | LV_STATE_DEFAULT);
 
     // Hide Top 3 on clear
     for (int i = 0; i < 3; i++)
@@ -339,8 +337,8 @@ void clean_event_cb(lv_event_t *e)
     }
 
     lv_label_set_text(ui_TimeLabel, "-- ms");
-    lv_obj_set_style_text_color(ui_TimeLabel, lv_color_hex(0x9E9E9E), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_color(ui_TimeDot, lv_color_hex(0xBDBDBD), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_TimeLabel, lv_color_hex(ui_theme::TEXT_EMPTY), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_TimeDot, lv_color_hex(ui_theme::BORDER_CANVAS), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_TimeDot, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_border_width(ui_TimeDot, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
@@ -362,10 +360,10 @@ void classify_event_cb(lv_event_t *e)
 
     // Digit and confidence
     lv_label_set_text(ui_DigitLabel, pd.c_str());
-    lv_obj_set_style_text_color(ui_DigitLabel, lv_color_hex(0x212121), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_DigitLabel, lv_color_hex(ui_theme::TEXT), LV_PART_MAIN | LV_STATE_DEFAULT);
 
     lv_label_set_text(ui_ProbLabel, pb.c_str());
-    lv_obj_set_style_text_color(ui_ProbLabel, lv_color_hex(0x212121), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_ProbLabel, lv_color_hex(ui_theme::TEXT), LV_PART_MAIN | LV_STATE_DEFAULT);
 
     // Top 3: find indices of the 3 highest percentages
     int8_t top_idx[3] = {-1, -1, -1};
@@ -391,18 +389,6 @@ void classify_event_cb(lv_event_t *e)
         }
       }
     }
-
-    // Fill top 3 rows
-    const lv_color_t bar_colors[3] = {
-      lv_color_hex(0x2196F3),
-      lv_color_hex(0x64B5F6),
-      lv_color_hex(0x90CAF9)
-    };
-    const lv_color_t bar_text_colors[3] = {
-      lv_color_hex(0x0D6EBD),
-      lv_color_hex(0x212121),
-      lv_color_hex(0x616161)
-    };
 
     for (int i = 0; i < 3; i++)
     {
@@ -439,18 +425,16 @@ void classify_event_cb(lv_event_t *e)
     char time_str[16];
     snprintf(time_str, sizeof(time_str), "%d ms", ms);
     lv_label_set_text(ui_TimeLabel, time_str);
-    lv_obj_set_style_text_color(ui_TimeLabel, lv_color_hex(0x212121), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_color(ui_TimeDot, lv_color_hex(0x2196F3), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_text_color(ui_TimeLabel, lv_color_hex(ui_theme::TEXT), LV_PART_MAIN | LV_STATE_DEFAULT);
+    lv_obj_set_style_bg_color(ui_TimeDot, lv_color_hex(ui_theme::ACCENT), LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_bg_opa(ui_TimeDot, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_border_width(ui_TimeDot, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     // Enable Classify button
     lv_obj_clear_state(ui_Classify, LV_STATE_DISABLED);
-    lv_obj_set_style_bg_opa(ui_Classify, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
 
     // Hide canvas hint
     lv_obj_add_flag(ui_CanvasHint, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_invalidate(ui_DrawBox);
   }
 }
 

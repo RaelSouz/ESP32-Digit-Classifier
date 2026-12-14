@@ -1,5 +1,6 @@
 #pragma once
 #include "config.h"
+#include "theme.h"
 #include <lvgl.h>
 #include <TFT_eSPI.h>
 #include <XPT2046_Touchscreen.h>
