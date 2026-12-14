@@ -59,12 +59,12 @@ void ui_init()
 
   Serial.println("Display configured.");
 
-  main_screean_create();
+  main_screen_create();
   lv_disp_load_scr(ui_Main);
   Serial.println("Main screen loaded.");
 }
 
-void main_screean_create()
+void main_screen_create()
 {
   // Main screen
   ui_Main = lv_obj_create(NULL);
@@ -93,9 +93,10 @@ void main_screean_create()
   lv_obj_set_y(ui_DrawBox, ui_theme::CANVAS_Y);
   lv_obj_remove_flag(ui_DrawBox, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_set_style_radius(ui_DrawBox, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_border_color(ui_DrawBox, lv_color_hex(ui_theme::BORDER_CANVAS), LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_border_opa(ui_DrawBox, 100, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_border_width(ui_DrawBox, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_outline_color(ui_DrawBox, lv_color_hex(ui_theme::BORDER_CANVAS), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_outline_opa(ui_DrawBox, LV_OPA_COVER, LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_outline_width(ui_DrawBox, 1, LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_pad_all(ui_DrawBox, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
 
   // Clear button
   ui_Clean = lv_button_create(ui_Main);
@@ -107,7 +108,12 @@ void main_screean_create()
   lv_obj_remove_flag(ui_Clean, LV_OBJ_FLAG_SCROLLABLE);
   lv_obj_set_style_bg_color(ui_Clean, lv_color_hex(ui_theme::ACCENT), LV_PART_MAIN | LV_STATE_DEFAULT);
   lv_obj_set_style_radius(ui_Clean, ui_theme::CLEAN_R, LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_bg_image_src(ui_Clean, &clean_icon, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+  lv_obj_t *clean_label = lv_label_create(ui_Clean);
+  lv_label_set_text(clean_label, LV_SYMBOL_TRASH);
+  lv_obj_set_align(clean_label, LV_ALIGN_CENTER);
+  lv_obj_set_style_text_color(clean_label, lv_color_hex(ui_theme::ON_ACCENT), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_text_font(clean_label, &lv_font_montserrat_18, LV_PART_MAIN | LV_STATE_DEFAULT);
 
   // Classify button
   ui_Classify = lv_button_create(ui_Main);
@@ -173,7 +179,7 @@ void main_screean_create()
   lv_obj_set_x(ui_ProbLabel, 0);
   lv_obj_set_y(ui_ProbLabel, 68);
   lv_obj_set_style_text_color(ui_ProbLabel, lv_color_hex(ui_theme::TEXT), LV_PART_MAIN | LV_STATE_DEFAULT);
-  lv_obj_set_style_text_font(ui_ProbLabel, &lv_font_montserrat_16, LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_text_font(ui_ProbLabel, &lv_font_montserrat_22, LV_PART_MAIN | LV_STATE_DEFAULT);
 
   for (int i = 0; i < 3; i++)
   {
@@ -190,7 +196,7 @@ void main_screean_create()
     lv_obj_set_style_text_color(ui_Top3Digit[i], bar_text_colors[i], LV_PART_MAIN | LV_STATE_DEFAULT);
     lv_obj_set_style_text_font(ui_Top3Digit[i], &lv_font_montserrat_16, LV_PART_MAIN | LV_STATE_DEFAULT);
 
-    // Bar track: x=18, 44x10, radius 5, track ui_theme::TEXT
+    // Bar track: x=18, 44x10, radius 5, track ui_theme::TRACK
     ui_Top3Bar[i] = lv_bar_create(ui_Panel);
     lv_obj_set_width(ui_Top3Bar[i], ui_theme::TOP3_BAR_W);
     lv_obj_set_height(ui_Top3Bar[i], ui_theme::TOP3_BAR_H);
@@ -268,17 +274,39 @@ void main_screean_create()
   lv_obj_clear_flag(ui_CanvasHint, LV_OBJ_FLAG_CLICKABLE);
 
   // Empty state
+  ui_show_empty_state();
+
+  Serial.println("Main screen created.");
+}
+
+void ui_show_empty_state()
+{
   lv_label_set_text(ui_DigitLabel, "-");
   lv_obj_set_style_text_color(ui_DigitLabel, lv_color_hex(ui_theme::TEXT_EMPTY), LV_PART_MAIN | LV_STATE_DEFAULT);
 
   lv_label_set_text(ui_ProbLabel, "--");
   lv_obj_set_style_text_color(ui_ProbLabel, lv_color_hex(ui_theme::TEXT_EMPTY), LV_PART_MAIN | LV_STATE_DEFAULT);
 
-  // Classify disabled, 35% opacity
+  lv_label_set_text(ui_TimeLabel, "-- ms");
+  lv_obj_set_style_text_color(ui_TimeLabel, lv_color_hex(ui_theme::TEXT_EMPTY), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_bg_color(ui_TimeDot, lv_color_hex(ui_theme::BORDER_CANVAS), LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_bg_opa(ui_TimeDot, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+  lv_obj_set_style_border_width(ui_TimeDot, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+
+  for (int i = 0; i < 3; i++)
+  {
+    lv_obj_add_flag(ui_Top3Digit[i], LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(ui_Top3Bar[i], LV_OBJ_FLAG_HIDDEN);
+    lv_obj_add_flag(ui_Top3Pct[i], LV_OBJ_FLAG_HIDDEN);
+  }
+
   lv_obj_add_state(ui_Classify, LV_STATE_DISABLED);
 
-  Serial.println("Main screen created.");
+  lv_canvas_fill_bg(ui_DrawBox, lv_color_hex(ui_theme::SURFACE), LV_OPA_100);
+  lv_obj_clear_flag(ui_CanvasHint, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_invalidate(ui_DrawBox);
 }
+
 
 void canvas_event_cb(lv_event_t *e)
 {
@@ -320,33 +348,7 @@ void clean_event_cb(lv_event_t *e)
 {
   if (lv_event_get_code(e) == LV_EVENT_CLICKED)
   {
-    lv_canvas_fill_bg(ui_DrawBox, lv_color_hex(ui_theme::SURFACE), LV_OPA_100);
-
-    lv_label_set_text(ui_DigitLabel, "-");
-    lv_obj_set_style_text_color(ui_DigitLabel, lv_color_hex(ui_theme::TEXT_EMPTY), LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    lv_label_set_text(ui_ProbLabel, "--");
-    lv_obj_set_style_text_color(ui_ProbLabel, lv_color_hex(ui_theme::TEXT_EMPTY), LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    // Hide Top 3 on clear
-    for (int i = 0; i < 3; i++)
-    {
-      lv_obj_add_flag(ui_Top3Digit[i], LV_OBJ_FLAG_HIDDEN);
-      lv_obj_add_flag(ui_Top3Bar[i], LV_OBJ_FLAG_HIDDEN);
-      lv_obj_add_flag(ui_Top3Pct[i], LV_OBJ_FLAG_HIDDEN);
-    }
-
-    lv_label_set_text(ui_TimeLabel, "-- ms");
-    lv_obj_set_style_text_color(ui_TimeLabel, lv_color_hex(ui_theme::TEXT_EMPTY), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_color(ui_TimeDot, lv_color_hex(ui_theme::BORDER_CANVAS), LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_bg_opa(ui_TimeDot, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-    lv_obj_set_style_border_width(ui_TimeDot, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    lv_obj_add_state(ui_Classify, LV_STATE_DISABLED);
-    lv_obj_set_style_bg_opa(ui_Classify, 89, LV_PART_MAIN | LV_STATE_DEFAULT);
-
-    lv_obj_clear_flag(ui_CanvasHint, LV_OBJ_FLAG_HIDDEN);
-    lv_obj_invalidate(ui_DrawBox);
+    ui_show_empty_state();
   }
 }
 
@@ -457,59 +459,21 @@ void touchscreen_cb(lv_indev_t *indev, lv_indev_data_t *data)
   }
 }
 
-void draw_line_on_canvas(lv_obj_t *cv, int x0, int y0, int x1, int y1, uint8_t radius, uint8_t gray)
-{
-    int dx = abs(x1 - x0);
-    int dy = -abs(y1 - y0);
-    int sx = x0 < x1 ? 1 : -1;
-    int sy = y0 < y1 ? 1 : -1;
-    int err = dx + dy;
-
-    uint8_t *buf = (uint8_t *)lv_canvas_get_buf(cv);
-    int w = CANVAS_WIDTH;
-    int h = CANVAS_HEIGHT;
-    int r2 = radius * radius;
-
-    while (true) {
-        for (int py = -radius; py <= radius; py++) {
-            int y = y0 + py;
-            if (y < 0 || y >= h) continue;
-            for (int px = -radius; px <= radius; px++) {
-                int x = x0 + px;
-                if (x < 0 || x >= w) continue;
-                int dist2 = px * px + py * py;
-                if (dist2 > r2) continue;
-                float factor = 1.0f - (float)dist2 / r2;
-                if (factor < 0) factor = 0;
-                if (factor > 1) factor = 1;
-                uint8_t opa = (uint8_t)(factor * 255);
-                uint8_t current = buf[y * w + x];
-                uint16_t blended = (current * (255 - opa) + gray * opa) >> 8;
-                buf[y * w + x] = (uint8_t)blended;
-            }
-        }
-
-        if (x0 == x1 && y0 == y1) break;
-        int e2 = 2 * err;
-        if (e2 >= dy) { err += dy; x0 += sx; }
-        if (e2 <= dx) { err += dx; y0 += sy; }
-    }
-    lv_obj_invalidate(cv);
-}
-
-void draw_brush(lv_obj_t *cv, int x0, int y0, uint8_t radius, uint8_t gray)
+void draw_stamp(lv_obj_t *cv, int x0, int y0, uint8_t radius, uint8_t gray)
 {
   int r2 = radius * radius;
+  int w = CANVAS_WIDTH;
+  int h = CANVAS_HEIGHT;
+  uint8_t *buf = (uint8_t *)lv_canvas_get_buf(cv);
 
   for (int dy = -radius; dy <= radius; dy++)
   {
+    int y = y0 + dy;
+    if (y < 0 || y >= h) continue;
     for (int dx = -radius; dx <= radius; dx++)
     {
       int x = x0 + dx;
-      int y = y0 + dy;
-
-      if (x < 0 || y < 0 || x >= CANVAS_WIDTH || y >= CANVAS_HEIGHT)
-        continue;
+      if (x < 0 || x >= w) continue;
 
       int dist2 = dx * dx + dy * dy;
       if (dist2 > r2)
@@ -525,13 +489,36 @@ void draw_brush(lv_obj_t *cv, int x0, int y0, uint8_t radius, uint8_t gray)
       uint8_t opa = (uint8_t)(factor * 255);
 
       // Write to buffer L8
-      uint8_t *buf = (uint8_t *)lv_canvas_get_buf(cv);
-      uint8_t current = buf[y * CANVAS_WIDTH + x];
+      uint8_t current = buf[y * w + x];
       // Blend: new = current * (1-opa/255) + gray * (opa/255)
       uint16_t blended = (current * (255 - opa) + gray * opa) >> 8;
-      buf[y * CANVAS_WIDTH + x] = (uint8_t)blended;
+      buf[y * w + x] = (uint8_t)blended;
     }
   }
+}
+
+void draw_line_on_canvas(lv_obj_t *cv, int x0, int y0, int x1, int y1, uint8_t radius, uint8_t gray)
+{
+    int dx = abs(x1 - x0);
+    int dy = -abs(y1 - y0);
+    int sx = x0 < x1 ? 1 : -1;
+    int sy = y0 < y1 ? 1 : -1;
+    int err = dx + dy;
+
+    while (true) {
+        draw_stamp(cv, x0, y0, radius, gray);
+
+        if (x0 == x1 && y0 == y1) break;
+        int e2 = 2 * err;
+        if (e2 >= dy) { err += dy; x0 += sx; }
+        if (e2 <= dx) { err += dx; y0 += sy; }
+    }
+    lv_obj_invalidate(cv);
+}
+
+void draw_brush(lv_obj_t *cv, int x0, int y0, uint8_t radius, uint8_t gray)
+{
+  draw_stamp(cv, x0, y0, radius, gray);
   lv_obj_invalidate(cv);
 }
 

@@ -17,5 +17,3 @@
 #define XPT2046_MISO    39
 #define XPT2046_CLK     25
 #define XPT2046_CS      33
-
-#define CLEAN_ICON      clean_icon

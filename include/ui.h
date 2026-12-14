@@ -27,10 +27,9 @@ extern lv_obj_t *ui_TimeDot;
 extern lv_obj_t *ui_TimeLabel;
 extern lv_obj_t *ui_CanvasHint;
 
-LV_IMG_DECLARE(CLEAN_ICON);
-
 void ui_init();
-void main_screean_create();
+void main_screen_create();
+void ui_show_empty_state();
 
 void canvas_event_cb(lv_event_t *e);
 void clean_event_cb(lv_event_t *e);
