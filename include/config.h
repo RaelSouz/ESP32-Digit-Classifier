@@ -3,13 +3,13 @@
 #define SCREEN_WIDTH    240
 #define SCREEN_HEIGHT   320
 
-#define ARENA_SIZE      18 * 1024 // Arena de memória para o modelo
+#define ARENA_SIZE      18 * 1024 // Memory arena for the model
 #define MNIST_SIZE      28
 #define LABEL_SIZE      10
 
 #define DRAW_BUF_SIZE   (SCREEN_WIDTH * SCREEN_HEIGHT / 10)
-#define CANVAS_WIDTH    140
-#define CANVAS_HEIGHT   140
+#define CANVAS_WIDTH    168
+#define CANVAS_HEIGHT   168
 #define MNIST_LEN       (MNIST_SIZE * MNIST_SIZE)
 
 #define XPT2046_IRQ     36
@@ -17,5 +17,3 @@
 #define XPT2046_MISO    39
 #define XPT2046_CLK     25
 #define XPT2046_CS      33
-
-#define CLEAN_ICON      clean_icon
