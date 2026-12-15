@@ -78,11 +78,9 @@ void main_screen_create()
   if (!canv_buf)
   {
     Serial.println("Failed to allocate canvas!");
+    while (true);
   }
-  else
-  {
-    lv_canvas_set_buffer(ui_DrawBox, canv_buf, CANVAS_WIDTH, CANVAS_HEIGHT, LV_COLOR_FORMAT_L8);
-  }
+  lv_canvas_set_buffer(ui_DrawBox, canv_buf, CANVAS_WIDTH, CANVAS_HEIGHT, LV_COLOR_FORMAT_L8);
 
   lv_obj_add_event_cb(ui_DrawBox, canvas_event_cb, LV_EVENT_ALL, NULL);
   lv_canvas_fill_bg(ui_DrawBox, lv_color_hex(ui_theme::SURFACE), LV_OPA_100);
@@ -357,8 +355,21 @@ void classify_event_cb(lv_event_t *e)
   if (lv_event_get_code(e) == LV_EVENT_CLICKED)
   {
     String pd, pb;
-    int8_t pvec[LABEL_SIZE];
+    int8_t pvec[LABEL_SIZE] = {0};
     int ms = inference(canv_buf, pd, pb, pvec);
+    if (ms < 0) {
+        lv_label_set_text(ui_DigitLabel, "Erro");
+        lv_label_set_text(ui_ProbLabel, "--");
+        lv_label_set_text(ui_TimeLabel, "-- ms");
+        lv_obj_add_state(ui_Classify, LV_STATE_DISABLED);
+        for (int i = 0; i < 3; i++) 
+        {      
+          lv_obj_add_flag(ui_Top3Digit[i], LV_OBJ_FLAG_HIDDEN);
+          lv_obj_add_flag(ui_Top3Bar[i],   LV_OBJ_FLAG_HIDDEN);
+          lv_obj_add_flag(ui_Top3Pct[i],   LV_OBJ_FLAG_HIDDEN);
+        }
+        return;
+    }
 
     // Digit and confidence
     lv_label_set_text(ui_DigitLabel, pd.c_str());
