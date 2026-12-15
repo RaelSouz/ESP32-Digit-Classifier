@@ -44,5 +44,5 @@ namespace ui_theme {
     constexpr int TOP3_PCT_X = 66;
     constexpr int TOP3_PCT_W = 38;
     constexpr int BRUSH_RADIUS = 4;
-    constexpr int BRUSH_GRAY = 4;
+    constexpr int BRUSH_GRAY = 100;
 }

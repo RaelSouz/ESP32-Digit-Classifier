@@ -319,7 +319,7 @@ void canvas_event_cb(lv_event_t *e)
             prev_x = p.x;
             prev_y = p.y;
             has_prev = true;
-            draw_brush(ui_DrawBox, p.x, p.y, ui_theme::BRUSH_RADIUS, 100);
+            draw_brush(ui_DrawBox, p.x, p.y, ui_theme::BRUSH_RADIUS, ui_theme::BRUSH_GRAY);
 
             // Re-enable Classify and hide hint when user starts drawing
             lv_obj_clear_state(ui_Classify, LV_STATE_DISABLED);
@@ -329,7 +329,7 @@ void canvas_event_cb(lv_event_t *e)
     else if (code == LV_EVENT_PRESSING) {
         if (get_point_on_obj(ui_DrawBox, &p)) {
             if (has_prev) {
-                draw_line_on_canvas(ui_DrawBox, prev_x, prev_y, p.x, p.y, ui_theme::BRUSH_RADIUS, 100);
+                draw_line_on_canvas(ui_DrawBox, prev_x, prev_y, p.x, p.y, ui_theme::BRUSH_RADIUS, ui_theme::BRUSH_GRAY);
             }
             prev_x = p.x;
             prev_y = p.y;
